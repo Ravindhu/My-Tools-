@@ -1,0 +1,743 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Cap table and exit modeler</title>
+<meta name="claude:search" content="Interactive cap table, SAFE conversion, priced round dilution simulator, ESOP vesting tracker and exit waterfall for startup founders. Supports USD and INR display, CSV export and JSON save and load.">
+<style>
+:root{--bg:#f3f5fb;--card:#ffffff;--fg:#0f172a;--muted:#64748b;--line:#e5e9f2;--soft:#f7f9fc;--accent:#4f46e5;--accent-soft:#eef2ff;--good:#059669;--input:#ffffff;--input-line:#d8dee9;--shadow:0 1px 2px rgba(15,23,42,.05),0 10px 30px -18px rgba(30,41,59,.25);color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0a0f1d;--card:#111a2e;--fg:#e2e8f0;--muted:#94a3b8;--line:#1e2a42;--soft:#0f1930;--accent:#818cf8;--accent-soft:rgba(129,140,248,.14);--good:#34d399;--input:#0c1527;--input-line:#2b3a57;--shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px -16px rgba(0,0,0,.6);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a0f1d;--card:#111a2e;--fg:#e2e8f0;--muted:#94a3b8;--line:#1e2a42;--soft:#0f1930;--accent:#818cf8;--accent-soft:rgba(129,140,248,.14);--good:#34d399;--input:#0c1527;--input-line:#2b3a57;--shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px -16px rgba(0,0,0,.6);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1140px;margin:0 auto;padding:20px 0 48px}
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:24px 26px;margin-bottom:18px;color:#fff;background:linear-gradient(135deg,#4338ca 0%,#6d28d9 55%,#a21caf 100%);box-shadow:0 18px 40px -22px rgba(67,56,202,.7);display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+.hero::after{content:"";position:absolute;right:-70px;top:-90px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 70%);pointer-events:none}
+.hero-main{display:flex;gap:16px;align-items:center;min-width:0;position:relative}
+.brand{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);flex:none}
+.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.hero h1{font-size:24px;margin:2px 0 0;font-weight:650;letter-spacing:-.01em}
+.hero-sub{margin:2px 0 0;font-size:12.5px;opacity:.8}
+.hero-side{display:flex;gap:20px;align-items:center;flex-wrap:wrap;position:relative}
+.hero-stat span{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.hero-stat b{font-size:24px;font-variant-numeric:tabular-nums;font-weight:650}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:18px;box-shadow:var(--shadow)}
+.tab{display:inline-flex;align-items:center;gap:7px;background:transparent;border:0;color:var(--muted);height:36px;padding:0 13px;border-radius:10px;font-weight:500}
+.tab:hover{background:var(--soft);color:var(--fg)}
+.tab[aria-selected=true]{background:var(--accent-soft);color:var(--accent);font-weight:600;box-shadow:inset 0 0 0 1px rgba(79,70,229,.18)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow);min-width:0}
+h2{font-size:15px;font-weight:600;margin:0 0 2px;letter-spacing:-.005em}
+.sub{font-size:12.5px;color:var(--muted);margin:0 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:16px}
+.kpis .card{margin:0;padding:18px}
+.kpi-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.kpi-ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);flex:none}
+.kpi .l{font-size:12.5px;color:var(--muted);font-weight:500}
+.kpi .v{font-size:24px;font-weight:650;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.grid2 .card{margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.between{justify-content:space-between;align-items:center}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);font-weight:500;min-width:0}
+input:not([type=range]):not([type=checkbox]),select{font:inherit;font-size:13.5px;color:var(--fg);background:var(--input);border:1px solid var(--input-line);border-radius:10px;height:38px;padding:0 11px;min-width:0;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+input[type=range]{accent-color:var(--accent);width:100%;margin:6px 0 2px}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
+textarea{font:12px ui-monospace,Menlo,monospace;color:var(--fg);background:var(--input);border:1px solid var(--input-line);border-radius:12px;padding:10px;width:100%;height:180px}
+button{font:inherit;font-size:13px;font-weight:550;color:var(--fg);background:var(--card);border:1px solid var(--input-line);border-radius:10px;height:38px;padding:0 14px;cursor:pointer;transition:background .15s,transform .05s}
+button:hover{background:var(--soft)}
+button:active{transform:translateY(1px)}
+button.primary{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:transparent;color:#fff;box-shadow:0 6px 16px -8px rgba(79,70,229,.7)}
+button.primary:hover{filter:brightness(1.06);background:linear-gradient(135deg,#4f46e5,#7c3aed)}
+button.ghost{border-color:transparent;background:transparent;color:var(--muted);height:30px;padding:0 10px}
+button.ghost:hover{color:#dc2626;background:rgba(220,38,38,.08)}
+button:focus-visible,input:focus-visible,select:focus-visible,.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:inline-flex;padding:3px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.seg button{border:0;background:transparent;height:30px;border-radius:9px;padding:0 12px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.seg.light{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}
+.seg.light button{color:rgba(255,255,255,.85)}
+.seg.light button[aria-pressed=true]{background:#fff;color:#4338ca}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
+th{background:var(--card);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:hover td{background:var(--soft)}
+tbody tr:last-child td{border-bottom:0}
+.r{text-align:right}
+.num{font-variant-numeric:tabular-nums}
+.nm{font-weight:550}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin-top:3px}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+.pill{display:inline-block;font-size:11px;font-weight:600;color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent);padding:2px 8px;border-radius:999px;margin-left:8px}
+.wrapx{overflow-x:auto;border-radius:12px}
+.donut-wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:center}
+.legend{display:flex;flex-direction:column;gap:9px;min-width:200px;flex:1}
+.legend-row{display:flex;align-items:center;gap:9px;font-size:13px}
+.legend-row .sw{width:10px;height:10px;border-radius:3px;flex:none}
+.legend-row .nm2{flex:1;color:var(--muted)}
+.legend-row b{font-weight:600;font-variant-numeric:tabular-nums}
+.hint{font-size:12px;color:var(--muted);margin:12px 0 0}
+.msg{font-size:12.5px;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:28px 12px}
+@media (max-width:720px){.hero{padding:20px}.hero h1{font-size:20px}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+
+</style>
+<div class="wrap" id="app"></div>
+<script>
+// ===== Math engine: integer shares, basis-point percentages that sum to exactly 100.00% =====
+var FX = 83.5; // USD -> INR display rate
+var GROUP_LABEL = {founder:'Promoters / Founders', investor:'Angel & Institutional', esop:'ESOP - Allocated', pool:'ESOP - Unallocated', safe:'Convertibles (SAFE / Note)'};
+var GROUP_COLOR = {founder:'#4f46e5', investor:'#0ea5e9', esop:'#10b981', pool:'#a7f3d0', safe:'#f59e0b'};
+var PALETTE = ['#4f46e5','#10b981','#0ea5e9','#f59e0b','#ef4444','#8b5cf6'];
+function uid(){ return Math.random().toString(36).slice(2,9); }
+function sumBy(arr, f){ return arr.reduce(function(a,x){ return a + f(x); }, 0); }
+function fmtInt(n){ return Math.round(n).toLocaleString('en-US'); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+function allocBps(values){
+  var total = sumBy(values, function(v){ return v; });
+  if (!total) return values.map(function(){ return 0; });
+  var raw = values.map(function(v){ return v * 10000 / total; });
+  var out = raw.map(Math.floor);
+  var rem = 10000 - sumBy(out, function(v){ return v; });
+  raw.map(function(r,i){ return [r - out[i], i]; })
+     .sort(function(a,b){ return b[0] - a[0]; })
+     .slice(0, rem).forEach(function(p){ out[p[1]]++; });
+  return out;
+}
+function pct(bps){ return (bps/100).toFixed(2) + '%'; }
+function money(usd, cur){
+  var v = cur === 'INR' ? usd * FX : usd;
+  var sym = cur === 'INR' ? '₹' : '$';
+  var a = Math.abs(v), sign = v < 0 ? '-' : '';
+  if (cur === 'INR'){
+    if (a >= 1e7) return sign + sym + (a/1e7).toFixed(2) + ' Cr';
+    if (a >= 1e5) return sign + sym + (a/1e5).toFixed(2) + ' L';
+    return sign + sym + Math.round(a).toLocaleString('en-IN');
+  }
+  if (a >= 1e6) return sign + sym + (a/1e6).toFixed(2) + 'M';
+  if (a >= 1e3) return sign + sym + (a/1e3).toFixed(1) + 'K';
+  return sign + sym + Math.round(a).toLocaleString('en-US');
+}
+function px(usd, cur){ return (cur === 'INR' ? '₹' : '$') + (usd * (cur === 'INR' ? FX : 1)).toFixed(4); }
+function monthsBetween(a, b){
+  var A = new Date(a), B = new Date(b);
+  return (B.getFullYear()-A.getFullYear())*12 + (B.getMonth()-A.getMonth()) - (B.getDate() < A.getDate() ? 1 : 0);
+}
+// 4-year vesting, 1-year cliff (25% at month 12), then monthly
+function vestedOf(g, asOf){
+  var m = monthsBetween(g.grantDate, asOf);
+  if (m < 12) return 0;
+  return Math.min(g.shares, Math.floor(g.shares * Math.min(m, 48) / 48));
+}
+function convAmount(s, asOf){
+  if (!s.rate) return s.amount;
+  var yrs = Math.max(0, monthsBetween(s.date, asOf)) / 12;
+  return s.amount * (1 + s.rate/100 * yrs);
+}
+// Converting SAFEs/notes take the lower of cap price and discount price (investor-favorable)
+function simulateRound(holders, safes, r, asOf){
+  var pool = sumBy(holders.filter(function(h){ return h.group === 'pool'; }), function(h){ return h.shares; });
+  var E = sumBy(holders.filter(function(h){ return h.group !== 'pool'; }), function(h){ return h.shares; });
+  var I = r.investment, pre = r.pre, t = r.poolTarget/100, ratio = I/(pre+I);
+  var open = safes.filter(function(s){ return !s.converted; });
+  var S = 0, cvs = [];
+  for (var it = 0; it < 80; it++){
+    var T = (E + S) / (1 - ratio - t);       // post-money fully diluted shares
+    var pps0 = pre / (T * (1 - ratio));       // round price per share
+    cvs = open.map(function(s){
+      var amt = convAmount(s, asOf), cands = [];
+      if (s.cap > 0) cands.push(s.type === 'pre' ? s.cap / (E + t*T) : s.cap / (T*(1-ratio)));
+      if (s.discount > 0) cands.push(pps0 * (1 - s.discount/100));
+      var price = cands.length ? Math.min.apply(null, cands) : pps0;
+      return {id:s.id, name:s.name, amount:amt, price:price, shares:Math.floor(amt/price)};
+    });
+    var newS = sumBy(cvs, function(c){ return c.shares; });
+    if (newS === S) break;
+    S = newS;
+  }
+  var topUp = Math.max(0, Math.round(t * (E + pool + S) / (1 - t)) - pool);
+  var fdPre = E + pool + topUp + S;
+  var pps = pre / fdPre;
+  var N = Math.floor(I / pps);
+  return {pps:pps, N:N, S:S, topUp:topUp, cvs:cvs, fdPre:fdPre, fdPost:fdPre + N, postMoney:pre + I, preMoney:pre};
+}
+// Ownership snapshot; unconverted SAFEs shown at estimated cap-price conversion
+function snapshot(holders, safes, asOf){
+  var base = sumBy(holders, function(h){ return h.shares; });
+  var est = safes.filter(function(s){ return !s.converted; }).map(function(s){
+    var amt = convAmount(s, asOf), price = s.cap > 0 ? s.cap / base : 0;
+    return {id:s.id, name:s.name, group:'safe', cls:'SAFE / Note (est.)', shares: price ? Math.floor(amt/price) : 0, invested:s.amount};
+  });
+  var rows = holders.concat(est);
+  var fd = sumBy(rows, function(r){ return r.shares; });
+  var bps = allocBps(rows.map(function(r){ return r.shares; }));
+  return {rows: rows.map(function(r,i){ var o = Object.assign({}, r); o.bps = bps[i]; return o; }), fd:fd};
+}
+function nextRound(name){
+  var m = /^Series ([A-Z])$/.exec(name || '');
+  return m ? 'Series ' + String.fromCharCode(m[1].charCodeAt(0) + 1) : 'Series A';
+}
+// Exit waterfall: preferred paid first (stacked: latest class senior, or pari passu), residual to common and participating preferred (optional cap).
+function payout(V, cls, conv, mode){
+  var paid = {}; cls.forEach(function(c){ paid[c.key] = 0; });
+  var prefs = cls.filter(function(c){ return c.pref > 0 && !conv.has(c.key); });
+  var rem = V;
+  if (mode === 'pari'){
+    var tot = sumBy(prefs, function(c){ return c.pref; }), pay = Math.min(V, tot);
+    prefs.forEach(function(c){ paid[c.key] += tot ? pay * c.pref / tot : 0; });
+    rem = V - pay;
+  } else {
+    prefs.slice().sort(function(a,b){ return b.rank - a.rank; }).forEach(function(c){
+      var p = Math.min(rem, c.pref); paid[c.key] += p; rem -= p;
+    });
+  }
+  var act = cls.filter(function(c){ return conv.has(c.key) || c.pref === 0 || c.participating; });
+  var pool = rem;
+  for (var k = 0; k < 10 && act.length && pool > 0; k++){
+    var sh = sumBy(act, function(c){ return c.shares; });
+    if (!sh) break;
+    var x = pool / sh;
+    var hit = act.find(function(c){ return c.cap > 0 && !conv.has(c.key) && c.pref > 0 && c.shares * x > c.cap - paid[c.key]; });
+    if (hit){
+      var room = Math.max(0, hit.cap - paid[hit.key]);
+      paid[hit.key] += room; pool -= room;
+      act = act.filter(function(a){ return a !== hit; });
+    } else {
+      act.forEach(function(c){ paid[c.key] += c.shares * x; });
+      pool = 0;
+    }
+  }
+  return paid;
+}
+function runWaterfall(V, cls, mode){
+  var conv = new Set();
+  var paid = payout(V, cls, conv, mode);
+  var totalSh = sumBy(cls, function(c){ return c.shares; });
+  for (var pass = 0; pass < 4; pass++){
+    var changed = false;
+    cls.forEach(function(c){
+      if (c.pref > 0 && !c.participating && !conv.has(c.key) && (c.shares/totalSh)*V > paid[c.key]){ conv.add(c.key); changed = true; }
+    });
+    if (!changed) break;
+    paid = payout(V, cls, conv, mode);
+  }
+  return {paid:paid, conv:conv};
+}
+function buildClasses(holders, t){
+  var prefMap = {};
+  holders.filter(function(h){ return h.group === 'investor' && h.invested > 0; }).forEach(function(h){
+    prefMap[h.cls] = prefMap[h.cls] || {key:h.cls, shares:0, invested:0};
+    prefMap[h.cls].shares += h.shares; prefMap[h.cls].invested += h.invested;
+  });
+  var prefs = Object.keys(prefMap).map(function(k, i){
+    var c = prefMap[k];
+    return {key:c.key, shares:c.shares, invested:c.invested, pref:c.invested * t.mult, participating:t.participating,
+            cap: t.participating && t.capX > 0 ? c.invested * t.capX : 0, rank:i};
+  });
+  var commonShares = sumBy(holders.filter(function(h){ return h.group !== 'investor'; }), function(h){ return h.shares; });
+  return [{key:'common', shares:commonShares, invested:0, pref:0, cap:0, rank:-1}].concat(prefs);
+}
+
+// ===== Sample data (Nimbus Labs) =====
+var SAMPLE = {
+  company: {name:'Nimbus Labs Pvt Ltd', asOf:'2026-12-22', roundName:'Series A'},
+  holders: [
+    {id:'h1', name:'Aarav Mehta', group:'founder', cls:'Common', shares:4200000, invested:1000},
+    {id:'h2', name:'Meera Iyer', group:'founder', cls:'Common', shares:3000000, invested:500},
+    {id:'h3', name:'Ravi Kumar (grant)', group:'esop', cls:'ESOP', shares:400000, invested:0, strike:0.05, grantDate:'2025-06-01'},
+    {id:'h4', name:'Priya Shah (grant)', group:'esop', cls:'ESOP', shares:200000, invested:0, strike:0.05, grantDate:'2025-09-01'},
+    {id:'h5', name:'Unallocated pool', group:'pool', cls:'ESOP', shares:600000, invested:0},
+    {id:'h6', name:'Lotus Ventures (Seed)', group:'investor', cls:'Series Seed', shares:1000000, invested:1500000, pref:true}
+  ],
+  safes: [{id:'s1', name:'Angel - S. Rao', type:'post', amount:500000, cap:5000000, discount:0, rate:0, date:'2026-03-15', converted:false}],
+  history: [
+    {id:'e1', date:'2024-08-01', type:'Incorporation', desc:'Nimbus Labs Pvt Ltd incorporated. Founders issued common shares.'},
+    {id:'e2', date:'2025-01-10', type:'Priced round', desc:'Seed: Lotus Ventures invested $1.5M for 1,000,000 Series Seed shares.'},
+    {id:'e3', date:'2025-06-01', type:'ESOP grant', desc:'Ravi Kumar granted 400,000 options at $0.05 strike.'},
+    {id:'e4', date:'2025-09-01', type:'ESOP grant', desc:'Priya Shah granted 200,000 options at $0.05 strike.'},
+    {id:'e5', date:'2026-03-15', type:'Convertible', desc:'Angel S. Rao: $500K post-money SAFE, $5M cap.'}
+  ]
+};
+var S = loadState();
+var UI = {tab:'Overview', cur:'USD', filter:'all', search:'', exitV:20, exitT:{mult:1, mode:'stacked', participating:false, capX:3},
+          round:{roundName:'Series A', pre:20000000, investment:5000000, poolTarget:12}, prorata:{}, months:0, ioMode:'json', ioText:'', ioMsg:''};
+function loadState(){
+  try { var raw = localStorage.getItem('capTable.v1'); if (raw){ var o = JSON.parse(raw); if (o && o.holders && o.safes && o.company) return o; } } catch(e){}
+  return JSON.parse(JSON.stringify(SAMPLE));
+}
+function save(){ try { localStorage.setItem('capTable.v1', JSON.stringify(S)); } catch(e){} }
+function logEntry(type, desc, date){ S.history.unshift({id:uid(), date:date || S.company.asOf, type:type, desc:desc}); }
+function lastPref(){ var l = null; S.holders.forEach(function(h){ if (h.pref && h.shares > 0) l = h; }); return l; }
+function ppsNow(){ var p = lastPref(); return p ? p.invested / p.shares : 0; }
+
+// ===== SVG charts =====
+function stackSVG(rows, keys, colors, maxV, cur){
+  var W = 900, H = 300, L = 70, B = 30, T = 10, bw = (W - L - 10) / rows.length, out = '';
+  for (var g = 0; g <= 4; g++){
+    var y = T + (H - B - T) * (1 - g/4);
+    out += '<line x1="'+L+'" x2="'+(W-10)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/>';
+    out += '<text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+money(maxV*g/4, cur)+'</text>';
+  }
+  rows.forEach(function(row, i){
+    var y0 = H - B, x = L + i*bw + bw*0.15;
+    keys.forEach(function(k, j){
+      var v = row[k] || 0, h = (H - B - T) * v / maxV;
+      out += '<rect x="'+x+'" y="'+(y0-h)+'" width="'+(bw*0.7)+'" height="'+h+'" fill="'+colors[j % colors.length]+'"><title>'+esc(k)+': '+money(v, cur)+' at exit '+row.exit+'</title></rect>';
+      y0 -= h;
+    });
+    if (i % 3 === 0) out += '<text x="'+(x+bw*0.35)+'" y="'+(H-10)+'" text-anchor="middle" font-size="11" fill="var(--muted)">'+esc(row.exit)+'</text>';
+  });
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Exit payout waterfall">'+out+'</svg>';
+}
+
+// ===== Overview =====
+function ovControls(){
+  var opts = '<option value="all">All stakeholders</option>' + Object.keys(GROUP_LABEL).map(function(k){
+    return '<option value="'+k+'"'+(UI.filter===k?' selected':'')+'>'+GROUP_LABEL[k]+'</option>'; }).join('');
+  return '<div class="card"><div class="row">'
+    + '<label class="f">Filter<select data-live="filter">'+opts+'</select></label>'
+    + '<label class="f">Search name<input data-live="search" value="'+esc(UI.search)+'" placeholder="Name"></label></div></div>'
+    + '<div class="card"><h2>Issue shares or add a holder</h2><div class="row">'
+    + '<label class="f">Name<input id="hName"></label>'
+    + '<label class="f">Group<select id="hGroup"><option value="founder">Founder</option><option value="investor">Investor</option><option value="esop">ESOP grant</option><option value="pool">ESOP pool</option></select></label>'
+    + '<label class="f">Class<input id="hCls" value="Series A"></label>'
+    + '<label class="f">Shares<input id="hShares" type="number" min="0" style="width:120px"></label>'
+    + '<label class="f">Invested (USD)<input id="hInv" type="number" min="0" style="width:120px"></label>'
+    + '<button class="primary" data-act="addHolder">Add / issue</button></div></div>';
+}
+function ovResults(){
+  var asOf = S.company.asOf, snap = snapshot(S.holders, S.safes, asOf), cur = UI.cur;
+  var pv = ppsNow();
+  var founderBps = sumBy(snap.rows.filter(function(r){ return r.group==='founder'; }), function(r){ return r.bps; });
+  var unallocBps = sumBy(snap.rows.filter(function(r){ return r.group==='pool'; }), function(r){ return r.bps; });
+  var groups = ['founder','investor','esop','pool','safe'].map(function(g){
+    var rows = snap.rows.filter(function(r){ return r.group===g; });
+    return {key:g, name:GROUP_LABEL[g], value:sumBy(rows, function(r){ return r.shares; }), bps:sumBy(rows, function(r){ return r.bps; }), color:GROUP_COLOR[g]};
+  }).filter(function(d){ return d.value > 0; });
+  var classMap = {};
+  snap.rows.forEach(function(r){ classMap[r.cls] = (classMap[r.cls] || 0) + r.shares; });
+  var classBars = Object.keys(classMap).map(function(k){ return {label:k, value:classMap[k]}; });
+  var visible = snap.rows.filter(function(r){
+    return (UI.filter==='all' || r.group===UI.filter) && (!UI.search || r.name.toLowerCase().indexOf(UI.search.toLowerCase()) >= 0);
+  });
+  var isStored = function(id){ return S.holders.some(function(h){ return h.id === id; }); };
+  var tbody = visible.map(function(r){
+    var cps = r.shares && r.invested ? r.invested / r.shares : 0;
+    var editable = isStored(r.id) && r.group !== 'safe';
+    return '<tr><td><div class="nm">'+esc(r.name)+'</div><span class="chip" style="--c:'+GROUP_COLOR[r.group]+'">'+esc(GROUP_LABEL[r.group])+'</span></td>'
+      + '<td>'+esc(r.cls)+'</td>'
+      + '<td class="r num">'+(editable ? '<input type="number" min="0" style="width:120px;text-align:right" data-edit="'+r.id+'" value="'+r.shares+'">' : fmtInt(r.shares))+'</td>'
+      + '<td class="r num">'+pct(r.bps)+'</td>'
+      + '<td class="r num">'+money(r.invested, cur)+'</td>'
+      + '<td class="r num">'+(cps ? px(cps, cur) : '-')+'</td>'
+      + '<td class="r num">'+money(r.shares * pv, cur)+'</td>'
+      + '<td class="r">'+(editable ? '<button data-act="rmHolder" data-id="'+r.id+'">Remove</button>' : '')+'</td></tr>';
+  }).join('');
+  return '<div class="kpis">'
+    + kpi('Post-money valuation', money(pv * snap.fd, cur), 'Last priced round PPS '+px(pv, cur), 'trending', 'indigo')
+    + kpi('Fully diluted shares', fmtInt(snap.fd), 'Incl. est. convertibles', 'layers', 'sky')
+    + kpi('Promoter control', pct(founderBps), 'Founders, fully diluted', 'users', 'emerald')
+    + kpi('Unallocated ESOP', pct(unallocBps), 'Of fully diluted', 'pie', 'amber')
+    + '</div>'
+    + '<div class="grid2">'
+    + '<div class="card"><h2>Ownership breakdown</h2><p class="sub">Fully diluted, by stakeholder group</p><div class="donut-wrap">'+donutSVG(groups,'Fully diluted',fmtInt(snap.fd))+legend(groups.map(function(g){ return {name:g.name,color:g.color,value:pct(g.bps)}; }))+'</div></div>'
+    + '<div class="card"><h2>Shares by share class</h2><p class="sub">Shares outstanding per class</p>'+barSVG(classBars)+'</div>'
+    + '</div>'
+    + '<div class="card wrapx"><table><thead><tr><th>Stakeholder</th><th>Class</th><th class="r">Shares</th><th class="r">FD %</th><th class="r">Invested</th><th class="r">Cost / share</th><th class="r">Paper value</th><th></th></tr></thead><tbody>'
+    + (tbody || '<tr><td colspan="8" class="empty">No holders match this filter.</td></tr>') + '</tbody></table></div>';
+}
+function kpi(l, v, s, ic, tone){
+  var TONE = {indigo:'#4f46e5', emerald:'#059669', sky:'#0284c7', amber:'#d97706'};
+  return '<div class="card"><div class="kpi-top"><span class="kpi-ic" style="--c:'+(TONE[tone]||'#4f46e5')+'">'+icon(ic || 'layers', 17)+'</span><span class="l">'+l+'</span></div>'
+    + '<div class="v">'+v+'</div>'+(s ? '<div class="s">'+esc(s)+'</div>' : '')+'</div>';
+}
+var ICONS = {
+  trending:'<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+  layers:'<path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  pie:'<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
+  coins:'<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/>',
+  percent:'<line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'
+};
+function icon(n, s){
+  return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[n]||'')+'</svg>';
+}
+function donutSVG(items, label, value){
+  var total = sumBy(items, function(i){ return i.value; }), C = 2 * Math.PI * 78, cum = 0, segs = '';
+  items.forEach(function(it){
+    var frac = total ? it.value / total : 0;
+    segs += '<circle cx="100" cy="100" r="78" fill="none" stroke="'+it.color+'" stroke-width="24" stroke-dasharray="'+Math.max(0, frac*C - 1.5)+' '+C+'" stroke-dashoffset="'+(-cum*C)+'"><title>'+esc(it.name)+'</title></circle>';
+    cum += frac;
+  });
+  return '<svg viewBox="0 0 200 200" width="190" height="190" role="img" aria-label="Ownership donut">'
+    + '<g transform="rotate(-90 100 100)"><circle cx="100" cy="100" r="78" fill="none" stroke="var(--line)" stroke-width="24"/>'+segs+'</g>'
+    + '<text x="100" y="94" text-anchor="middle" font-size="11" fill="var(--muted)">'+esc(label)+'</text>'
+    + '<text x="100" y="118" text-anchor="middle" font-size="18" font-weight="650" fill="var(--fg)">'+esc(value)+'</text></svg>';
+}
+function barSVG(items){
+  var W = 520, H = 240, L = 48, B = 44, T = 12;
+  var max = Math.max.apply(null, items.map(function(i){ return i.value; }).concat([1])), bw = (W - L - 8) / Math.max(items.length, 1), out = '';
+  out += '<defs><linearGradient id="gBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5b4fc"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>';
+  for (var g = 0; g <= 4; g++){
+    var y = T + (H - B - T) * (1 - g/4);
+    out += '<line x1="'+L+'" x2="'+(W-8)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)" stroke-dasharray="3 4"/>';
+    out += '<text x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="10.5" fill="var(--muted)">'+((max*g/4)/1e6).toFixed(1)+'M</text>';
+  }
+  items.forEach(function(it, i){
+    var h = (H - B - T) * it.value / max, x = L + i*bw + bw*0.22, w = bw*0.56;
+    out += '<rect x="'+x+'" y="'+(H-B-h)+'" width="'+w+'" height="'+Math.max(h,1)+'" rx="7" fill="url(#gBar)"><title>'+esc(it.label)+': '+fmtInt(it.value)+' sh</title></rect>';
+    out += '<text x="'+(x+w/2)+'" y="'+(H-B+18)+'" text-anchor="middle" font-size="11" fill="var(--muted)">'+esc(it.label)+'</text>';
+  });
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Shares by class">'+out+'</svg>';
+}
+function legend(items){
+  return '<div class="legend">'+items.map(function(it){
+    return '<div class="legend-row"><span class="sw" style="background:'+it.color+'"></span><span class="nm2">'+esc(it.name)+'</span>'
+      + (it.value !== undefined ? '<b>'+esc(it.value)+'</b>' : '') + '</div>';
+  }).join('')+'</div>';
+}
+
+// ===== Overview actions =====
+function isInvestor(h){ return h.group === 'investor'; }
+function addHolder(){
+  var name = (document.getElementById('hName').value || '').trim();
+  var shares = Math.round(Number(document.getElementById('hShares').value));
+  var invested = Math.max(0, Number(document.getElementById('hInv').value) || 0);
+  if (!name || !(shares > 0)) { UI.ioMsg = 'Enter a name and a share count above zero.'; renderAll(); return; }
+  var group = document.getElementById('hGroup').value, cls = document.getElementById('hCls').value || 'Common';
+  var h = {id:uid(), name:name, group:group, cls:cls, shares:shares, invested:invested};
+  if (group === 'esop'){ h.grantDate = S.company.asOf; h.strike = 0.05; }
+  S.holders.push(h);
+  logEntry('Issuance', name + ' added: ' + fmtInt(shares) + ' ' + cls + '.');
+  afterChange();
+}
+function removeHolder(id){
+  var h = S.holders.find(function(x){ return x.id === id; });
+  S.holders = S.holders.filter(function(x){ return x.id !== id; });
+  if (h) logEntry('Removal', h.name + ' removed from the ledger.');
+  afterChange();
+}
+function addSafe(){
+  var g = function(id){ return document.getElementById(id).value; };
+  var name = (g('sName') || '').trim(), amount = Number(g('sAmt')) || 0;
+  if (!name || amount <= 0){ UI.ioMsg = 'Enter a name and an amount above zero.'; renderAll(); return; }
+  var s = {id:uid(), name:name, type:g('sType'), amount:amount, cap:Number(g('sCap')) || 0,
+           discount:Number(g('sDisc')) || 0, rate:Number(g('sRate')) || 0, date:g('sDate') || S.company.asOf, converted:false};
+  S.safes.push(s);
+  logEntry('Convertible', s.name + ': ' + money(amount, 'USD') + (s.type === 'note' ? ' note' : ' ' + s.type + '-money SAFE') + '.', s.date);
+  afterChange();
+}
+function calcRound(){
+  var R = UI.round, asOf = S.company.asOf;
+  var sim = simulateRound(S.holders, S.safes, {pre:R.pre, investment:R.investment, poolTarget:R.poolTarget}, asOf);
+  var proShares = S.holders.filter(isInvestor).filter(function(h){ return UI.prorata[h.id] !== false; }).map(function(h){
+    var amount = R.investment * (h.shares / sim.fdPre);
+    return {id:h.id, name:h.name, shares:Math.floor(amount / sim.pps), amount:Math.floor(amount)};
+  });
+  var leadShares = Math.max(0, sim.N - sumBy(proShares, function(p){ return p.shares; }));
+  return {sim:sim, proShares:proShares, leadShares:leadShares};
+}
+function commitRound(){
+  var c = calcRound(), sim = c.sim, R = UI.round;
+  S.holders.forEach(function(h){ if (h.group === 'pool') h.shares += sim.topUp; });
+  sim.cvs.forEach(function(cv){
+    var s = S.safes.find(function(x){ return x.id === cv.id; });
+    if (!s) return;
+    S.holders.push({id:uid(), name:s.name + ' (converted)', group:'investor', cls:R.roundName + ' (SAFE)', shares:cv.shares, invested:s.amount});
+    s.converted = true;
+    logEntry('Conversion', s.name + ' converted into ' + R.roundName + ' (SAFE) preferred at ' + px(cv.price, 'USD') + '.');
+  });
+  c.proShares.forEach(function(p){
+    if (p.shares > 0) S.holders.push({id:uid(), name:p.name + ' (pro-rata)', group:'investor', cls:R.roundName, pref:true, shares:p.shares, invested:p.amount});
+  });
+  if (c.leadShares > 0) S.holders.push({id:uid(), name:'New lead investor', group:'investor', cls:R.roundName, pref:true, shares:c.leadShares, invested:c.leadShares * sim.pps});
+  logEntry('Priced round', R.roundName + ': ' + money(R.investment, 'USD') + ' at ' + money(R.pre, 'USD') + ' pre-money. PPS $' + sim.pps.toFixed(4) + '; post-money ' + money(sim.postMoney, 'USD') + '.');
+  S.company.roundName = nextRound(R.roundName);
+  UI.round.roundName = S.company.roundName;
+  afterChange();
+}
+function afterChange(){ save(); renderAll(); }
+
+// ===== Views: controls (inputs that persist) and results (re-rendered on every change) =====
+function safeControls(){
+  return '<div class="card"><h2>Add a convertible instrument</h2><div class="row">'
+    + '<label class="f">Name<input id="sName"></label>'
+    + '<label class="f">Type<select id="sType"><option value="post">Post-money SAFE</option><option value="pre">Pre-money SAFE</option><option value="note">Note / CCD</option></select></label>'
+    + '<label class="f">Amount (USD)<input id="sAmt" type="number" min="0" style="width:120px"></label>'
+    + '<label class="f">Cap (USD)<input id="sCap" type="number" min="0" style="width:120px"></label>'
+    + '<label class="f">Discount %<input id="sDisc" type="number" min="0" max="100" style="width:90px"></label>'
+    + '<label class="f">Interest % p.a.<input id="sRate" type="number" min="0" style="width:90px"></label>'
+    + '<label class="f">Date<input id="sDate" type="date" value="'+S.company.asOf+'"></label>'
+    + '<button class="primary" data-act="addSafe">Add instrument</button></div>'
+    + '<p class="hint">Conversion price = lower of cap price and discount price. Post-money SAFE cap price uses capitalization including all SAFEs; pre-money SAFE excludes them.</p></div>';
+}
+function safeResults(){
+  var rows = S.safes.map(function(s){
+    return '<tr><td>'+esc(s.name)+(s.converted ? '<span class="pill">converted</span>' : '')+'</td>'
+      + '<td>'+(s.type==='post'?'Post-money SAFE':s.type==='pre'?'Pre-money SAFE':'Note / CCD')+'</td>'
+      + '<td class="r num">'+money(s.amount, UI.cur)+'</td><td class="r num">'+(s.cap?money(s.cap, UI.cur):'-')+'</td>'
+      + '<td class="r num">'+(s.discount?s.discount+'%':'-')+'</td><td class="r num">'+(s.rate?s.rate+'%':'-')+'</td>'
+      + '<td class="r num">'+money(convAmount(s, S.company.asOf), UI.cur)+'</td>'
+      + '<td class="r"><button data-act="rmSafe" data-id="'+s.id+'">Remove</button></td></tr>';
+  }).join('');
+  return '<div class="card wrapx"><table><thead><tr><th>Instrument</th><th>Type</th><th class="r">Amount</th><th class="r">Cap</th><th class="r">Discount</th><th class="r">Interest</th><th class="r">Accrued</th><th></th></tr></thead><tbody>'
+    + (rows || '<tr><td colspan="8" class="empty">No convertibles yet.</td></tr>') + '</tbody></table></div>';
+}
+function roundControls(){
+  var R = UI.round;
+  return '<div class="card"><h2>What-if round modeler</h2><div class="row">'
+    + '<label class="f">Round name<input data-live="rName" value="'+esc(R.roundName)+'"></label>'
+    + '<label class="f">Pre-money valuation (USD)<input type="number" min="1" data-live="rPre" value="'+R.pre+'" style="width:170px"></label>'
+    + '<label class="f">New investment (USD)<input type="number" min="0" data-live="rInv" value="'+R.investment+'" style="width:170px"></label></div>'
+    + '<div class="row" style="margin-top:12px"><label class="f" style="flex:1">Target unallocated pool post-money: <span id="poolLbl">'+R.poolTarget+'%</span>'
+    + '<input type="range" min="0" max="25" data-live="rPool" value="'+R.poolTarget+'"></label></div>'
+    + '<div class="row" style="margin-top:12px">'
+    + S.holders.filter(isInvestor).map(function(h){
+        return '<label class="f" style="flex-direction:row;align-items:center;color:var(--fg)"><input type="checkbox" data-prorata="'+h.id+'"'+(UI.prorata[h.id]!==false?' checked':'')+'> Pro-rata: '+esc(h.name)+'</label>';
+      }).join('')
+    + '</div></div>';
+}
+function roundResults(){
+  var c = calcRound(), sim = c.sim, R = UI.round, cur = UI.cur;
+  var snapB = snapshot(S.holders, S.safes, S.company.asOf), fdBefore = snapB.fd;
+  var founders = sumBy(S.holders.filter(function(h){ return h.group==='founder'; }), function(h){ return h.shares; });
+  var poolB = sumBy(S.holders.filter(function(h){ return h.group==='pool'; }), function(h){ return h.shares; });
+  var fB = founders / fdBefore * 100, fA = founders / sim.fdPost * 100;
+  var pB = poolB / fdBefore * 100, pA = (poolB + sim.topUp) / sim.fdPost * 100;
+  var f2 = function(x){ return x.toFixed(2) + '%'; };
+  var rows = [
+    ['Pre-money valuation', money(R.pre, cur), money(R.pre, cur)],
+    ['Round investment', '-', money(R.investment, cur)],
+    ['Post-money valuation', '-', money(sim.postMoney, cur)],
+    ['Price per share (PPS)', '-', px(sim.pps, cur)],
+    ['Fully diluted shares', fmtInt(fdBefore), fmtInt(sim.fdPost)],
+    ['Founder ownership', f2(fB), f2(fA)],
+    ['Unallocated ESOP', f2(pB), f2(pA)],
+    ['Convertibles converted (shares)', '-', fmtInt(sim.S)]
+  ];
+  var tbl = rows.map(function(r){ return '<tr><td>'+r[0]+'</td><td class="r num">'+r[1]+'</td><td class="r num"><b>'+r[2]+'</b></td></tr>'; }).join('');
+  var conv = sim.cvs.length ? sim.cvs.map(function(cv){
+    return '<tr><td>'+esc(cv.name)+'</td><td class="r num">Converts at '+px(cv.price, cur)+'</td><td class="r num">'+fmtInt(cv.shares)+' shares</td></tr>';
+  }).join('') : '<tr><td class="msg">No open SAFEs or notes.</td></tr>';
+  return '<div class="grid2"><div class="card wrapx"><h2>Before vs after '+esc(R.roundName)+'</h2><table><thead><tr><th>Metric</th><th class="r">Before</th><th class="r">After</th></tr></thead><tbody>'+tbl+'</tbody></table>'
+    + '<p class="hint">Founder dilution: '+(fB-fA).toFixed(2)+' percentage points. The pool top-up is pre-money, so it dilutes founders, not the new investor.</p></div>'
+    + '<div class="card wrapx"><h2>Convertible conversion impact</h2><table><tbody>'+conv+'</tbody></table></div></div>'
+    + '<div class="card row between"><span class="msg">New money shares: '+fmtInt(sim.N)+' (lead '+fmtInt(c.leadShares)+', pro-rata '+fmtInt(sumBy(c.proShares, function(p){ return p.shares; }))+'). Pool top-up: '+fmtInt(sim.topUp)+' shares.</span>'
+    + '<button class="primary" data-act="commit">Commit round to cap table</button></div>';
+}
+function esopControls(){
+  return '<div class="card"><label class="f">Forecast horizon: <span id="monthLbl">'+UI.months+' months</span> from '+S.company.asOf+'<input type="range" min="0" max="60" data-live="months" value="'+UI.months+'"></label></div>';
+}
+function esopResults(){
+  var d = new Date(S.company.asOf + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() + UI.months);
+  var forecast = d.toISOString().slice(0, 10), pp = ppsNow();
+  var grants = S.holders.filter(function(h){ return h.group==='esop'; });
+  var pool = sumBy(S.holders.filter(function(h){ return h.group==='pool'; }), function(h){ return h.shares; });
+  var granted = sumBy(grants, function(g){ return g.shares; });
+  var vested = sumBy(grants, function(g){ return vestedOf(g, forecast); });
+  var burn = granted + pool ? granted / (granted + pool) * 100 : 0;
+  var rows = grants.map(function(g){
+    var v = vestedOf(g, forecast), spread = Math.max(0, pp - (g.strike || 0));
+    return '<tr><td>'+esc(g.name)+'</td><td class="r num">'+fmtInt(g.shares)+'</td><td class="r num">'+px(g.strike||0, UI.cur)+'</td>'
+      + '<td><input type="date" data-grant="'+g.id+'" value="'+(g.grantDate||'')+'"></td>'
+      + '<td class="r num">'+fmtInt(v)+'</td><td class="r num">'+fmtInt(g.shares - v)+'</td><td class="r num">'+money(v*spread, UI.cur)+'</td></tr>';
+  }).join('');
+  return '<div class="kpis">'
+    + kpi('Options granted', fmtInt(granted), '', 'layers', 'indigo') + kpi('Vested at forecast', fmtInt(vested), 'As of '+forecast, 'clock', 'emerald')
+    + kpi('Unvested', fmtInt(granted - vested), '', 'clock', 'amber') + kpi('Pool burn', burn.toFixed(2)+'%', 'Granted / (granted + unallocated)', 'percent', 'sky') + '</div>'
+    + '<div class="card wrapx"><table><thead><tr><th>Employee</th><th class="r">Options</th><th class="r">Strike</th><th>Grant date</th><th class="r">Vested</th><th class="r">Unvested</th><th class="r">Intrinsic (paper)</th></tr></thead><tbody>'
+    + (rows || '<tr><td colspan="7" class="empty">No grants yet. Add an ESOP grant from the Overview tab.</td></tr>') + '</tbody></table>'
+    + '<p class="hint">Default schedule: 4-year vesting, 1-year cliff (25% at month 12), then monthly. Change a grant date to change its schedule.</p></div>';
+}
+function exitControls(){
+  var T = UI.exitT;
+  return '<div class="card"><div class="row">'
+    + '<label class="f" style="flex:1;min-width:220px">Exit valuation (USD millions)<input type="range" min="1" max="100" step="0.5" data-live="exitV" value="'+UI.exitV+'"></label></div>'
+    + '<div class="row" style="margin-top:12px">'
+    + '<label class="f">Liquidation preference<select data-live="exitMult"><option value="1"'+(T.mult===1?' selected':'')+'>1x</option><option value="2"'+(T.mult===2?' selected':'')+'>2x</option></select></label>'
+    + '<label class="f">Seniority<select data-live="exitMode"><option value="stacked"'+(T.mode==='stacked'?' selected':'')+'>Stacked (latest senior)</option><option value="pari"'+(T.mode==='pari'?' selected':'')+'>Pari passu</option></select></label>'
+    + '<label class="f">Participation<select data-live="exitPart"><option value="np"'+(!T.participating?' selected':'')+'>Non-participating</option><option value="p"'+(T.participating?' selected':'')+'>Participating</option></select></label>'
+    + '<label class="f">Participation cap<select data-live="exitCap"'+(T.participating?'':' disabled')+'><option value="0"'+(T.capX===0?' selected':'')+'>No cap</option><option value="2"'+(T.capX===2?' selected':'')+'>2x</option><option value="3"'+(T.capX===3?' selected':'')+'>3x</option></select></label>'
+    + '</div></div>';
+}
+function exitResults(){
+  var cur = UI.cur, V = UI.exitV * 1e6, T = UI.exitT;
+  var cls = buildClasses(S.holders, T);
+  var paid = runWaterfall(V, cls, T.mode).paid;
+  var founders = sumBy(S.holders.filter(function(h){ return h.group==='founder'; }), function(h){ return h.shares; });
+  var investedF = sumBy(S.holders.filter(function(h){ return h.group==='founder'; }), function(h){ return h.invested; });
+  var commonSh = cls[0].shares;
+  var fPay = commonSh ? paid.common * founders / commonSh : 0, esop = paid.common - fPay;
+  var lines = [{key:'Founders', pay:fPay, inv:investedF}, {key:'ESOP & pool', pay:esop, inv:0}].concat(cls.slice(1).map(function(c){ return {key:c.key, pay:paid[c.key], inv:c.invested}; }));
+  var rowsChart = [];
+  for (var m = 1; m <= 100; m += 3){
+    var p = runWaterfall(m*1e6, cls, T.mode).paid;
+    var fp = commonSh ? p.common * founders / commonSh : 0;
+    var row = {exit:m+'M', 'Founders':fp, 'ESOP & pool':p.common - fp};
+    cls.slice(1).forEach(function(c){ row[c.key] = p[c.key]; });
+    rowsChart.push(row);
+  }
+  var keys = ['Founders', 'ESOP & pool'].concat(cls.slice(1).map(function(c){ return c.key; }));
+  var colors = keys.map(function(k, i){ return PALETTE[i % PALETTE.length]; });
+  var tbl = lines.map(function(l){
+    return '<tr><td>'+esc(l.key)+'</td><td class="r num">'+(l.inv?money(l.inv, cur):'-')+'</td><td class="r num">'+money(l.pay, cur)+'</td>'
+      + '<td class="r num">'+pct(Math.round(l.pay / V * 10000))+'</td><td class="r num">'+(l.inv ? (l.pay/l.inv).toFixed(2)+'x' : '-')+'</td></tr>';
+  }).join('');
+  return '<div class="card"><h2>Exit proceeds: '+money(V, cur)+'</h2>'
+    + '<div class="wrapx" style="margin-top:8px">'+stackSVG(rowsChart, keys, colors, 100e6, cur)+'</div>'
+    + legend(keys.map(function(k, i){ return {name:k, color:colors[i]}; }))
+    + '<p class="hint">Stacked payouts for each exit value from $1M to $100M. Hover a segment for its exact amount.</p></div>'
+    + '<div class="card wrapx"><table><thead><tr><th>Stakeholder class</th><th class="r">Invested</th><th class="r">Payout</th><th class="r">Share of exit</th><th class="r">MOIC</th></tr></thead><tbody>'+tbl+'</tbody></table>'
+    + '<p class="hint">Payouts sum to the exit value. Non-participating classes convert to common when their as-converted share beats their preference. The founder and ESOP split follows share count and ignores option strike prices.</p></div>';
+}
+function historyResults(){
+  var rows = S.history.map(function(e){
+    return '<tr><td class="num" style="white-space:nowrap">'+esc(e.date)+'</td><td>'+esc(e.type)+'</td><td>'+esc(e.desc)+'</td></tr>';
+  }).join('');
+  return '<div class="card wrapx"><table><thead><tr><th>Date</th><th>Type</th><th>Event</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function ctlFor(tab){
+  if (tab==='Overview') return ovControls();
+  if (tab==='Convertibles') return safeControls();
+  if (tab==='Rounds') return roundControls();
+  if (tab==='ESOP') return esopControls();
+  if (tab==='Exit') return exitControls();
+  return '';
+}
+function resFor(tab){
+  if (tab==='Overview') return ovResults();
+  if (tab==='Convertibles') return safeResults();
+  if (tab==='Rounds') return roundResults();
+  if (tab==='ESOP') return esopResults();
+  if (tab==='Exit') return exitResults();
+  return historyResults();
+}
+
+// ===== Import / export (copy and paste: file downloads are blocked in the viewer) =====
+function toCsv(){
+  var snap = snapshot(S.holders, S.safes, S.company.asOf);
+  var q = function(v){ return '"' + String(v).replace(/"/g, '""') + '"'; };
+  var lines = [['Stakeholder','Group','Class','Shares','FD %','Invested USD','Cost per share USD'].map(q).join(',')];
+  snap.rows.forEach(function(r){
+    lines.push([r.name, GROUP_LABEL[r.group], r.cls, r.shares, (r.bps/100).toFixed(2), r.invested.toFixed(2),
+      r.shares && r.invested ? (r.invested / r.shares).toFixed(4) : ''].map(q).join(','));
+  });
+  return lines.join('\n');
+}
+function applyLoad(){
+  var txt = document.getElementById('ioText').value;
+  try {
+    var o = JSON.parse(txt);
+    if (!o || !Array.isArray(o.holders) || !Array.isArray(o.safes) || !o.company) throw new Error('needs holders, safes and company');
+    S = o; UI.ioMode = 'json'; UI.ioText = ''; UI.ioMsg = 'Loaded.';
+    afterChange();
+  } catch (e) {
+    UI.ioMode = 'load'; UI.ioText = txt; UI.ioMsg = 'Could not load: ' + e.message;
+    renderIO();
+  }
+}
+function copyIO(){
+  var t = document.getElementById('ioText'), txt = t ? t.value : UI.ioText;
+  try {
+    navigator.clipboard.writeText(txt).then(function(){ UI.ioMsg = 'Copied.'; renderIO(); },
+      function(){ UI.ioMsg = 'Copy blocked here. Select the text and copy it manually.'; renderIO(); });
+  } catch (e) { UI.ioMsg = 'Copy blocked here. Select the text and copy it manually.'; renderIO(); }
+}
+function ioHTML(){
+  var showText = UI.ioMode === 'load' || UI.ioText;
+  return '<div class="card"><div class="row" style="align-items:center">'
+    + '<button data-act="saveJson">Save JSON</button><button data-act="exportCsv">Export CSV</button>'
+    + '<button data-act="loadJson">Load JSON</button><button data-act="reset">Reset sample</button>'
+    + (UI.ioText && UI.ioMode !== 'load' ? '<button data-act="copy">Copy</button>' : '')
+    + (UI.ioMode === 'load' ? '<button class="primary" data-act="applyLoad">Apply</button>' : '')
+    + '<span class="msg" role="status">'+esc(UI.ioMsg)+'</span></div>'
+    + (showText ? '<div style="margin-top:12px"><textarea id="ioText" aria-label="Import or export text">'+esc(UI.ioText)+'</textarea></div>' : '')
+    + '<p class="hint">File downloads are blocked in the artifact viewer, so Save JSON and Export CSV show the text here. Copy it, or paste saved JSON into Load JSON.</p></div>';
+}
+function renderIO(){ document.getElementById('io').innerHTML = ioHTML(); }
+
+// ===== Render =====
+var TABS = ['Overview','Convertibles','Rounds','ESOP','Exit','History'];
+function renderAll(){
+  var cur = UI.cur, fd = snapshot(S.holders, S.safes, S.company.asOf).fd, pv = ppsNow();
+  var TAB_ICON = {Overview:'pie', Convertibles:'coins', Rounds:'layers', ESOP:'users', Exit:'trending', History:'clock'};
+  document.getElementById('app').innerHTML =
+    '<section class="hero"><div class="hero-main"><div class="brand">'+icon('layers', 20)+'</div><div>'
+    + '<div class="eyebrow">Cap table · Fundraising · Exit</div><h1>'+esc(S.company.name)+'</h1>'
+    + '<p class="hero-sub">Live model as of '+esc(S.company.asOf)+' · saved in this browser</p></div></div>'
+    + '<div class="hero-side"><div class="hero-stat"><span>Post-money</span><b>'+money(pv * fd, cur)+'</b></div>'
+    + '<div class="seg light" role="group" aria-label="Currency"><button aria-pressed="'+(cur==='USD')+'" data-act="cur" data-v="USD">$ USD</button>'
+    + '<button aria-pressed="'+(cur==='INR')+'" data-act="cur" data-v="INR">₹ INR</button></div></div></section>'
+    + '<nav class="tabs" role="tablist">'
+    + TABS.map(function(t){ return '<button class="tab" role="tab" aria-selected="'+(UI.tab===t)+'" data-act="tab" data-v="'+t+'">'+icon(TAB_ICON[t], 16)+t+'</button>'; }).join('')
+    + '</nav>'
+    + '<div id="ctl">'+ctlFor(UI.tab)+'</div>'
+    + '<div id="res">'+resFor(UI.tab)+'</div>'
+    + '<div id="io">'+ioHTML()+'</div>';
+  save();
+}
+function renderRes(){ document.getElementById('res').innerHTML = resFor(UI.tab); save(); }
+
+// ===== Events (delegated on #app) =====
+function setLive(t){
+  var k = t.getAttribute('data-live');
+  switch (k){
+    case 'filter': UI.filter = t.value; break;
+    case 'search': UI.search = t.value; break;
+    case 'exitV': UI.exitV = Number(t.value); break;
+    case 'exitMult': UI.exitT.mult = Number(t.value); break;
+    case 'exitMode': UI.exitT.mode = t.value; break;
+    case 'exitPart': UI.exitT.participating = t.value === 'p'; break;
+    case 'exitCap': UI.exitT.capX = Number(t.value); break;
+    case 'rName': UI.round.roundName = t.value; break;
+    case 'rPre': UI.round.pre = Math.max(1, Number(t.value) || 0); break;
+    case 'rInv': UI.round.investment = Math.max(0, Number(t.value) || 0); break;
+    case 'rPool': UI.round.poolTarget = Number(t.value); var pl = document.getElementById('poolLbl'); if (pl) pl.textContent = t.value + '%'; break;
+    case 'months': UI.months = Number(t.value); var ml = document.getElementById('monthLbl'); if (ml) ml.textContent = t.value + ' months'; break;
+  }
+}
+var app = document.getElementById('app');
+app.addEventListener('click', function(e){
+  var t = e.target.closest('[data-act]'); if (!t) return;
+  var a = t.getAttribute('data-act'), id = t.getAttribute('data-id'), v = t.getAttribute('data-v');
+  switch (a){
+    case 'tab': UI.tab = v; renderAll(); break;
+    case 'cur': UI.cur = v; renderAll(); break;
+    case 'addHolder': addHolder(); break;
+    case 'rmHolder': removeHolder(id); break;
+    case 'addSafe': addSafe(); break;
+    case 'rmSafe': S.safes = S.safes.filter(function(s){ return s.id !== id; }); afterChange(); break;
+    case 'commit': commitRound(); break;
+    case 'saveJson': UI.ioMode = 'json'; UI.ioText = JSON.stringify(S, null, 2); UI.ioMsg = ''; renderIO(); break;
+    case 'exportCsv': UI.ioMode = 'csv'; UI.ioText = toCsv(); UI.ioMsg = ''; renderIO(); break;
+    case 'loadJson': UI.ioMode = 'load'; UI.ioText = ''; UI.ioMsg = ''; renderIO(); break;
+    case 'applyLoad': applyLoad(); break;
+    case 'copy': copyIO(); break;
+    case 'reset': S = JSON.parse(JSON.stringify(SAMPLE)); UI.ioMsg = 'Sample data restored.'; afterChange(); break;
+  }
+});
+app.addEventListener('change', function(e){
+  var t = e.target;
+  if (t.hasAttribute('data-edit')){
+    var v = Math.max(0, Math.round(Number(t.value) || 0)), eid = t.getAttribute('data-edit');
+    S.holders.forEach(function(h){ if (h.id === eid) h.shares = v; });
+    afterChange(); return;
+  }
+  if (t.hasAttribute('data-grant')){
+    var gid = t.getAttribute('data-grant');
+    S.holders.forEach(function(h){ if (h.id === gid) h.grantDate = t.value; });
+    afterChange(); return;
+  }
+  if (t.hasAttribute('data-prorata')){ UI.prorata[t.getAttribute('data-prorata')] = t.checked; renderAll(); return; }
+  if (t.hasAttribute('data-live')){ setLive(t); renderAll(); }
+});
+app.addEventListener('input', function(e){
+  var t = e.target;
+  if (t.hasAttribute('data-live')){ setLive(t); renderRes(); }
+});
+renderAll();
+</script>
+
+</body></html>
