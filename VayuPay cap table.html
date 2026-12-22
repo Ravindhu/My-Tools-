@@ -1,0 +1,649 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>VayuPay cap table</title>
+<meta name="claude:search" content="Indian private limited cap table, Series B round simulator with FMV floor and anti-dilution checks, ESOP vesting, and exit waterfall with MOIC and IRR. Amounts in lakhs and crores, with a USD view.">
+<style>
+:root{--bg:#f3f5fb;--card:#ffffff;--fg:#0f172a;--muted:#64748b;--line:#e5e9f2;--soft:#f7f9fc;--accent:#4f46e5;--accent-soft:#eef2ff;--good:#059669;--input:#ffffff;--input-line:#d8dee9;--shadow:0 1px 2px rgba(15,23,42,.05),0 10px 30px -18px rgba(30,41,59,.25);color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0a0f1d;--card:#111a2e;--fg:#e2e8f0;--muted:#94a3b8;--line:#1e2a42;--soft:#0f1930;--accent:#818cf8;--accent-soft:rgba(129,140,248,.14);--good:#34d399;--input:#0c1527;--input-line:#2b3a57;--shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px -16px rgba(0,0,0,.6);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a0f1d;--card:#111a2e;--fg:#e2e8f0;--muted:#94a3b8;--line:#1e2a42;--soft:#0f1930;--accent:#818cf8;--accent-soft:rgba(129,140,248,.14);--good:#34d399;--input:#0c1527;--input-line:#2b3a57;--shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px -16px rgba(0,0,0,.6);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1140px;margin:0 auto;padding:20px 0 48px}
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:24px 26px;margin-bottom:18px;color:#fff;background:linear-gradient(135deg,#4338ca 0%,#6d28d9 55%,#a21caf 100%);box-shadow:0 18px 40px -22px rgba(67,56,202,.7);display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+.hero::after{content:"";position:absolute;right:-70px;top:-90px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 70%);pointer-events:none}
+.hero-main{display:flex;gap:16px;align-items:center;min-width:0;position:relative}
+.brand{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);flex:none}
+.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.hero h1{font-size:24px;margin:2px 0 0;font-weight:650;letter-spacing:-.01em}
+.hero-sub{margin:2px 0 0;font-size:12.5px;opacity:.8}
+.hero-side{display:flex;gap:20px;align-items:center;flex-wrap:wrap;position:relative}
+.hero-stat span{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.hero-stat b{font-size:24px;font-variant-numeric:tabular-nums;font-weight:650}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:18px;box-shadow:var(--shadow)}
+.tab{display:inline-flex;align-items:center;gap:7px;background:transparent;border:0;color:var(--muted);height:36px;padding:0 13px;border-radius:10px;font-weight:500}
+.tab:hover{background:var(--soft);color:var(--fg)}
+.tab[aria-selected=true]{background:var(--accent-soft);color:var(--accent);font-weight:600;box-shadow:inset 0 0 0 1px rgba(79,70,229,.18)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow);min-width:0}
+h2{font-size:15px;font-weight:600;margin:0 0 2px;letter-spacing:-.005em}
+.sub{font-size:12.5px;color:var(--muted);margin:0 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:16px}
+.kpis .card{margin:0;padding:18px}
+.kpi-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.kpi-ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);flex:none}
+.kpi .l{font-size:12.5px;color:var(--muted);font-weight:500}
+.kpi .v{font-size:24px;font-weight:650;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.grid2 .card{margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.between{justify-content:space-between;align-items:center}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);font-weight:500;min-width:0}
+input:not([type=range]):not([type=checkbox]),select{font:inherit;font-size:13.5px;color:var(--fg);background:var(--input);border:1px solid var(--input-line);border-radius:10px;height:38px;padding:0 11px;min-width:0;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+input[type=range]{accent-color:var(--accent);width:100%;margin:6px 0 2px}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
+textarea{font:12px ui-monospace,Menlo,monospace;color:var(--fg);background:var(--input);border:1px solid var(--input-line);border-radius:12px;padding:10px;width:100%;height:180px}
+button{font:inherit;font-size:13px;font-weight:550;color:var(--fg);background:var(--card);border:1px solid var(--input-line);border-radius:10px;height:38px;padding:0 14px;cursor:pointer;transition:background .15s,transform .05s}
+button:hover{background:var(--soft)}
+button:active{transform:translateY(1px)}
+button.primary{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:transparent;color:#fff;box-shadow:0 6px 16px -8px rgba(79,70,229,.7)}
+button.primary:hover{filter:brightness(1.06);background:linear-gradient(135deg,#4f46e5,#7c3aed)}
+button.ghost{border-color:transparent;background:transparent;color:var(--muted);height:30px;padding:0 10px}
+button.ghost:hover{color:#dc2626;background:rgba(220,38,38,.08)}
+button:focus-visible,input:focus-visible,select:focus-visible,.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:inline-flex;padding:3px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.seg button{border:0;background:transparent;height:30px;border-radius:9px;padding:0 12px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.seg.light{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}
+.seg.light button{color:rgba(255,255,255,.85)}
+.seg.light button[aria-pressed=true]{background:#fff;color:#4338ca}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
+th{background:var(--card);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:hover td{background:var(--soft)}
+tbody tr:last-child td{border-bottom:0}
+.r{text-align:right}
+.num{font-variant-numeric:tabular-nums}
+.nm{font-weight:550}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin-top:3px}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+.pill{display:inline-block;font-size:11px;font-weight:600;color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent);padding:2px 8px;border-radius:999px;margin-left:8px}
+.wrapx{overflow-x:auto;border-radius:12px}
+.donut-wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:center}
+.legend{display:flex;flex-direction:column;gap:9px;min-width:200px;flex:1}
+.legend-row{display:flex;align-items:center;gap:9px;font-size:13px}
+.legend-row .sw{width:10px;height:10px;border-radius:3px;flex:none}
+.legend-row .nm2{flex:1;color:var(--muted)}
+.legend-row b{font-weight:600;font-variant-numeric:tabular-nums}
+.hint{font-size:12px;color:var(--muted);margin:12px 0 0}
+.msg{font-size:12.5px;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:28px 12px}
+@media (max-width:720px){.hero{padding:20px}.hero h1{font-size:20px}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+.warn{background:color-mix(in srgb,#f59e0b 13%,transparent);color:#b45309;border:1px solid color-mix(in srgb,#f59e0b 35%,transparent);padding:10px 12px;border-radius:10px;margin-bottom:8px;font-size:13px}
+.ok{background:color-mix(in srgb,#10b981 12%,transparent);color:#047857;border:1px solid color-mix(in srgb,#10b981 30%,transparent);padding:10px 12px;border-radius:10px;font-size:13px}
+.bar-row{display:grid;grid-template-columns:200px 1fr 120px;gap:12px;align-items:center;margin:9px 0;font-size:13px}
+.bar{height:10px;background:var(--line);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#818cf8,#4f46e5);border-radius:999px}
+@media (max-width:640px){.bar-row{grid-template-columns:1fr}}
+textarea{width:100%;height:220px;font:12px ui-monospace,Menlo,monospace;color:var(--fg);background:var(--input);border:1px solid var(--input-line);border-radius:12px;padding:10px}
+</style>
+<div class="wrap" id="app"></div>
+<script>
+// ===== Engine (ported from the TypeScript milestone). Money in ₹, shares integer, ownership in basis points. =====
+var FX = 83.5;
+function uid(){ return Math.random().toString(36).slice(2, 9); }
+function sumBy(a, f){ return a.reduce(function(s, x){ return s + f(x); }, 0); }
+function fmtInt(n){ return Math.round(n).toLocaleString('en-IN'); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function rp(x){ return Math.round(x * 100) / 100; }
+
+function allocBps(values){
+  var total = sumBy(values, function(v){ return v; });
+  if (!total) return values.map(function(){ return 0; });
+  var raw = values.map(function(v){ return v * 10000 / total; });
+  var out = raw.map(Math.floor), rem = 10000 - sumBy(out, function(v){ return v; });
+  raw.map(function(r, i){ return [r - out[i], i]; }).sort(function(a, b){ return b[0] - a[0]; })
+     .slice(0, rem).forEach(function(p){ out[p[1]]++; });
+  return out;
+}
+function pctBps(b){ return (b / 100).toFixed(4) + '%'; }
+function groupGrouped(n){
+  var fixed = Math.abs(n).toFixed(2), parts = fixed.split('.'), int = parts[0], last3 = int.slice(-3), rest = int.slice(0, -3);
+  var g = rest ? rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + last3 : last3;
+  return (n < 0 ? '-' : '') + g + '.' + parts[1];
+}
+function inr(r){ // short form: ₹45.50 L, ₹12.80 Cr
+  var a = Math.abs(r), s = r < 0 ? '-' : '';
+  if (a >= 1e7) return s + '₹' + (a / 1e7).toFixed(2) + ' Cr';
+  if (a >= 1e5) return s + '₹' + (a / 1e5).toFixed(2) + ' L';
+  return s + '₹' + fmtInt(a);
+}
+function inrExact(r){ return (r < 0 ? '-' : '') + '₹' + groupGrouped(Math.abs(r), 2); }
+function usd(r){ var u = r / FX, a = Math.abs(u); return (u < 0 ? '-' : '') + (a >= 1e6 ? '$' + (a / 1e6).toFixed(2) + 'M' : a >= 1e3 ? '$' + (a / 1e3).toFixed(1) + 'K' : '$' + a.toFixed(2)); }
+function money(r, cur){ return cur === 'USD' ? usd(r) : inr(r); }
+
+function monthsBetween(a, b){
+  var A = a.split('-').map(Number), B = b.split('-').map(Number);
+  var m = (B[0] - A[0]) * 12 + (B[1] - A[1]);
+  if (B[2] < A[2]) m -= 1;
+  return m;
+}
+function yearsBetween(a, b){ return monthsBetween(a, b) / 12; }
+
+var STEP = {monthly:1, quarterly:3, annually:12};
+function vestedOf(g, asOf){
+  var elapsed = monthsBetween(g.grantDate, asOf);
+  if (elapsed < g.cliffMonths) return 0;
+  var period = g.vestingMonths, step = STEP[g.frequency] || 1;
+  var eff = Math.floor(Math.min(elapsed, period) / step) * step;
+  return Math.floor(g.options * eff / period);
+}
+
+// As-converted shares. CCPS convert at OIP / current conversion price.
+function asConv(h){ return h.kind === 'ccps' ? Math.round(h.shares * h.oip / h.cp) : h.shares; }
+function groupOf(h){
+  if (h.kind === 'pool') return 'pool';
+  if (h.kind === 'esop_granted') return 'esop';
+  if (h.kind === 'equity' && !h.series) return 'founder';
+  return 'investor';
+}
+function snapshot(st){
+  var rows = st.holders.map(function(h){
+    return {id:h.id, name:h.name, group:groupOf(h), series:h.series || (h.kind === 'pool' ? 'ESOP pool' : h.kind === 'esop_granted' ? 'Options' : 'Common'),
+            shares:asConv(h), invested:h.invested, cps: h.shares && h.invested ? h.invested / h.shares : 0};
+  });
+  var fd = sumBy(rows, function(r){ return r.shares; });
+  var bps = allocBps(rows.map(function(r){ return r.shares; }));
+  return {rows: rows.map(function(r, i){ r.bps = bps[i]; return r; }), fd: fd};
+}
+function lastPps(st){ var p = null; st.holders.forEach(function(h){ if (h.kind === 'ccps' && h.shares) p = h; }); return p ? p.issue : 0; }
+
+// Round simulation: fixed-point solve of price, pool top-up and convertible shares.
+function simulateRound(st, r){
+  var I = r.investment, pre = r.preMoney, t = r.poolBps / 10000, ratio = I / (pre + I);
+  var pool = sumBy(st.holders.filter(function(h){ return h.kind === 'pool'; }), function(h){ return h.shares; });
+  var E = sumBy(st.holders.filter(function(h){ return h.kind !== 'pool'; }), asConv);
+  var open = st.convertibles.filter(function(c){ return !c.converted; });
+  var S = 0, T = 0, poolPost = pool, pps = 0, fdPre = 0, conv = [];
+  for (var it = 0; it < 100; it++){
+    T = (E + S) / (1 - ratio - t);
+    poolPost = Math.max(pool, Math.round(t * T));
+    fdPre = E + poolPost + S;
+    pps = rp(pre / fdPre);
+    conv = open.map(function(c){
+      var yrs = Math.max(0, yearsBetween(c.issueDate, r.date));
+      var due = c.kind === 'ccd' ? c.amount * (1 + (c.coupon || 0) / 100 * yrs) : c.amount;
+      var cands = [];
+      if (c.cap){ var denom = c.kind === 'isafe_post' ? fdPre : E + poolPost; cands.push({price: rp(c.cap / denom), basis: 'valuation_cap'}); }
+      if (c.discount) cands.push({price: rp(pps * (1 - c.discount / 100)), basis: 'discount'});
+      var best = cands.length ? cands.reduce(function(a, b){ return b.price < a.price ? b : a; }) : {price: pps, basis: 'round_price'};
+      return {id:c.id, name:c.name, kind:c.kind, amountDue: rp(due), conversionPrice: best.price, basis: best.basis, shares: Math.floor(due / best.price)};
+    });
+    var newS = sumBy(conv, function(c){ return c.shares; });
+    if (newS === S) break;
+    S = newS;
+  }
+  var N = Math.floor(I / pps), topUp = poolPost - pool;
+  var pro = st.holders.filter(function(h){ return r.proIds.indexOf(h.id) >= 0 && h.kind !== 'pool'; }).map(function(h){
+    var amt = rp(I * asConv(h) / fdPre);
+    return {id:h.id, name:h.name, shares: Math.floor(amt / pps), amount: amt};
+  });
+  var proSh = sumBy(pro, function(p){ return p.shares; });
+  var lead = Math.max(0, N - proSh), leadInv = rp(lead * pps);
+  var ad = [], extra = 0;
+  st.holders.forEach(function(h){
+    if (h.kind !== 'ccps') return;
+    var cp1 = h.cp, cp2 = cp1;
+    if (pps < cp1){
+      if (r.ad === 'bbwa') cp2 = cp1 * (fdPre + I / cp1) / (fdPre + N);
+      else if (r.ad === 'full_ratchet') cp2 = pps;
+    }
+    cp2 = Math.min(cp1, rp(cp2));
+    if (cp2 === cp1) return;
+    var after = Math.round(h.shares * h.oip / cp2), before = asConv(h);
+    extra += after - before;
+    ad.push({holderId:h.id, name:h.name, series:h.series, cpBefore:cp1, cpAfter:cp2, ratioBefore: h.oip / cp1, ratioAfter: h.oip / cp2, extra: after - before});
+  });
+  var fdPost = fdPre + N + extra;
+  var warnings = [];
+  if (pps < r.fmvFloor) warnings.push({code:'FMV', msg: 'Round price ₹' + pps + ' is below the FMV floor of ₹' + r.fmvFloor + ' per share (Rule 11UA / FEMA pricing). Get a valuer\u2019s report before issuing.'});
+  conv.forEach(function(c){ if (c.conversionPrice < r.fmvFloor) warnings.push({code:'FMV', msg: c.name + ' converts at ₹' + c.conversionPrice + ', below the FMV floor.'}); });
+  var lp = null; st.holders.forEach(function(h){ if (h.kind === 'ccps' && h.series && (!lp || h.issue > lp.issue)) lp = h; });
+  if (lp && pps < lp.cp) warnings.push({code:'DOWN', msg: 'Down round: ₹' + pps + ' is below the conversion price ₹' + lp.cp + ' of ' + lp.series + '. ' + (r.ad === 'none' ? 'No anti-dilution selected.' : 'Anti-dilution applies.')});
+  return {r:r, pps:pps, fdPre:fdPre, fdPost:fdPost, topUp:topUp, poolPost:poolPost, N:N, lead:lead, leadInv:leadInv, pro:pro,
+          conv:conv, ad:ad, S:S, postMoney: rp(pre + I), poolPct: Math.round(poolPost / fdPost * 10000), warnings:warnings};
+}
+
+function commitRound(st, sim, id, at){
+  var n = JSON.parse(JSON.stringify(st)), r = sim.r;
+  n.holders.forEach(function(h){
+    if (h.kind === 'pool') h.shares += sim.topUp;
+    var a = sim.ad.filter(function(x){ return x.holderId === h.id; })[0];
+    if (a) h.cp = a.cpAfter;
+  });
+  sim.conv.forEach(function(c, i){
+    var s = n.convertibles.filter(function(x){ return x.id === c.id; })[0];
+    n.holders.push({id:id + '-cv' + i, name: c.name + ' (converted)', kind:'ccps', series: r.name, shares:c.shares, oip:c.conversionPrice, cp:c.conversionPrice, issue:c.conversionPrice, invested:c.amountDue, faceValue:10});
+    if (s) s.converted = true;
+  });
+  sim.pro.forEach(function(p){ if (p.shares > 0) n.holders.push({id:id + '-pr' + p.id, name: p.name + ' (pro-rata)', kind:'ccps', series:r.name, shares:p.shares, oip:sim.pps, cp:sim.pps, issue:sim.pps, invested:p.amount, faceValue:10}); });
+  if (sim.lead > 0) n.holders.push({id:id + '-lead', name: r.name + ' lead investor', kind:'ccps', series:r.name, shares:sim.lead, oip:sim.pps, cp:sim.pps, issue:sim.pps, invested:sim.leadInv, faceValue:10});
+  n.rounds.push({id:id, name:r.name, date:r.date, preMoney:r.preMoney, investment:r.investment, pps:sim.pps, fmvFloor:r.fmvFloor, ad:r.ad, poolBps:r.poolBps});
+  n.asOf = r.date;
+  n.audit.unshift({id:id + '-a', at: at, type:'ROUND_COMMITTED', desc: r.name + ': ' + inr(r.investment) + ' at ₹' + sim.pps + '/share. Post-money ' + inr(sim.postMoney) + '.'});
+  return n;
+}
+
+// Exit waterfall. Each CCPS series is one preference class.
+function payoutOnce(exit, classes, conv, common, seniority){
+  var by = {}; classes.forEach(function(c){ by[c.key] = 0; });
+  var prefs = classes.filter(function(c){ return !conv[c.key]; });
+  var rem = exit;
+  if (seniority === 'stacked'){
+    prefs.slice().sort(function(a, b){ return b.rank - a.rank; }).forEach(function(c){
+      var p = Math.min(rem, c.invested * c.mult); by[c.key] += p; rem -= p;
+    });
+  } else {
+    var tot = sumBy(prefs, function(c){ return c.invested * c.mult; }), pay = Math.min(rem, tot);
+    prefs.forEach(function(c){ by[c.key] += tot ? pay * c.invested * c.mult / tot : 0; });
+    rem -= pay;
+  }
+  var act = classes.filter(function(c){ return conv[c.key] || c.part; }).map(function(c){
+    return {key:c.key, shares:c.shares, cap: c.capX > 0 && !conv[c.key] ? c.invested * c.capX : 0};
+  });
+  var residual = rem, commonGot = 0;
+  for (var k = 0; k < 10 && residual > 0; k++){
+    var sh = sumBy(act, function(a){ return a.shares; }) + common;
+    if (!sh) break;
+    var x = residual / sh;
+    var capped = act.filter(function(a){ return a.cap > 0 && by[a.key] + a.shares * x > a.cap; })[0];
+    if (capped){
+      var room = Math.max(0, capped.cap - by[capped.key]);
+      by[capped.key] += room; residual -= room;
+      act = act.filter(function(a){ return a !== capped; });
+      continue;
+    }
+    act.forEach(function(a){ by[a.key] += a.shares * x; });
+    commonGot = common * x; residual = 0;
+  }
+  return {by:by, common:commonGot};
+}
+function runWaterfall(o){
+  var conv = {}, res = payoutOnce(o.exit, o.classes, conv, o.common, o.seniority);
+  var fdTot = o.common + sumBy(o.classes, function(c){ return c.shares; });
+  for (var pass = 0; pass < 6; pass++){
+    var changed = false;
+    o.classes.forEach(function(c){
+      if (c.part || conv[c.key]) return;
+      if ((c.shares / fdTot) * o.exit > res.by[c.key]){ conv[c.key] = true; changed = true; }
+    });
+    if (!changed) break;
+    res = payoutOnce(o.exit, o.classes, conv, o.common, o.seniority);
+  }
+  var out = o.classes.map(function(c){
+    var p = res.by[c.key], moic = c.invested ? p / c.invested : 0, yrs = Math.max(0.0001, yearsBetween(c.investedOn, o.exitDate));
+    return {key:c.key, payout:rp(p), invested:c.invested, moic: Math.round(moic * 10000) / 10000, irr: moic > 0 ? Math.round((Math.pow(moic, 1 / yrs) - 1) * 10000) / 10000 : null, converted: !!conv[c.key]};
+  });
+  return {payouts: out, common: rp(res.common)};
+}
+function waterfallFor(st, o){
+  var order = st.rounds.map(function(r){ return r.name; });
+  var by = {};
+  st.holders.forEach(function(h){
+    if (h.kind !== 'ccps' || !h.series) return;
+    var c = by[h.series] || (by[h.series] = {key:h.series, shares:0, invested:0, mult:o.mult, part:o.part, capX:o.capX, rank: Math.max(0, order.indexOf(h.series)),
+      investedOn: (st.rounds.filter(function(r){ return r.name === h.series; })[0] || {date: st.incorporatedOn}).date});
+    c.shares += Math.round(h.shares * h.oip / h.cp); c.invested += h.invested;
+  });
+  var classes = Object.keys(by).map(function(k){ return by[k]; });
+  var common = sumBy(st.holders.filter(function(h){ return h.kind !== 'ccps'; }), function(h){ return h.shares; });
+  return runWaterfall({exit:o.exit, exitDate:o.exitDate, seniority:o.seniority, common:common, classes:classes});
+}
+// ===== VayuPay Technologies Private Limited (fictional sample) =====
+var SEED = {
+  name: 'VayuPay Technologies Private Limited',
+  cin: 'U72900KA2022PTC000001 (illustrative)',
+  incorporatedOn: '2022-04-01', asOf: '2026-12-22',
+  authorisedShareCapital: 50000000, faceValue: 10,
+  holders: [
+    {id:'h-arjun', name:'Arjun Rao (Co-founder & CEO)', kind:'equity', shares:500000, oip:10, cp:10, issue:10, invested:5000000, faceValue:10},
+    {id:'h-meera', name:'Meera Iyer (Co-founder & CTO)', kind:'equity', shares:350000, oip:10, cp:10, issue:10, invested:3500000, faceValue:10},
+    {id:'h-esop-granted', name:'ESOP options granted (outstanding)', kind:'esop_granted', shares:80000, oip:0, cp:1, issue:0, invested:0, faceValue:10},
+    {id:'h-esop-pool', name:'ESOP pool (unallocated)', kind:'pool', shares:120000, oip:0, cp:1, issue:0, invested:0, faceValue:10},
+    {id:'h-angel', name:'Anand Kapoor (angel iSAFE, shadow CCPS)', kind:'ccps', series:'Seed CCPS', shares:26041, oip:96, cp:96, issue:96, invested:2500000, faceValue:10},
+    {id:'h-lotus', name:'Lotus Ventures India', kind:'ccps', series:'Seed CCPS', shares:125000, oip:120, cp:120, issue:120, invested:15000000, faceValue:10},
+    {id:'h-blue', name:'Blue Ridge Capital India', kind:'ccps', series:'Series A CCPS', shares:208333, oip:480, cp:480, issue:480, invested:99999840, faceValue:10},
+    {id:'h-lotus-a', name:'Lotus Ventures India (Series A pro-rata)', kind:'ccps', series:'Series A CCPS', shares:41667, oip:480, cp:480, issue:480, invested:20000160, faceValue:10}
+  ],
+  convertibles: [
+    {id:'c-angel', name:'Anand Kapoor iSAFE', kind:'isafe_post', amount:2500000, cap:40000000, discount:20, coupon:0, issueDate:'2023-06-15', converted:true}
+  ],
+  grants: [
+    {id:'g1', employee:'Ravi Kumar (Backend lead)', grantDate:'2024-03-01', options:30000, strike:60, vestingMonths:48, cliffMonths:12, frequency:'monthly'},
+    {id:'g2', employee:'Priya Shah (Product)', grantDate:'2024-09-01', options:20000, strike:60, vestingMonths:48, cliffMonths:12, frequency:'monthly'},
+    {id:'g3', employee:'Sanjay Menon (Growth)', grantDate:'2025-02-01', options:15000, strike:60, vestingMonths:48, cliffMonths:12, frequency:'quarterly'},
+    {id:'g4', employee:'Fathima Noor (Compliance)', grantDate:'2025-07-01', options:15000, strike:60, vestingMonths:48, cliffMonths:12, frequency:'quarterly'}
+  ],
+  rounds: [
+    {id:'r0', name:'Incorporation', date:'2022-04-01', preMoney:0, investment:0, pps:10, fmvFloor:10, ad:'none', poolBps:0},
+    {id:'r1', name:'Angel iSAFE', date:'2023-06-15', preMoney:0, investment:2500000, pps:96, fmvFloor:10, ad:'none', poolBps:0},
+    {id:'r2', name:'Seed CCPS', date:'2023-11-10', preMoney:126000000, investment:15000000, pps:120, fmvFloor:60, ad:'bbwa', poolBps:1000},
+    {id:'r3', name:'Series A CCPS', date:'2025-03-01', preMoney:576499680, investment:120000000, pps:480, fmvFloor:300, ad:'bbwa', poolBps:1000}
+  ],
+  audit: [
+    {id:'a1', at:'2022-04-01T10:00', type:'INCORPORATION', desc:'Company incorporated. Founders subscribed 8,50,000 equity shares of ₹10 each.'},
+    {id:'a2', at:'2023-06-15T11:00', type:'ISAFE_ISSUED', desc:'Anand Kapoor iSAFE of ₹25 L issued (₹4 Cr post-money cap, 20% discount).'},
+    {id:'a3', at:'2023-11-10T12:00', type:'ROUND_COMMITTED', desc:'Seed CCPS: ₹1.5 Cr at ₹120/share from Lotus Ventures India. iSAFE converted at ₹96.'},
+    {id:'a4', at:'2025-03-01T12:00', type:'ROUND_COMMITTED', desc:'Series A CCPS: ₹12 Cr at ₹480/share (Blue Ridge Capital, Lotus pro-rata).'}
+  ]
+};
+var DRAFT_B = {name:'Series B CCPS', date:'2026-12-31', preMoney:2400000000, investment:600000000, poolBps:1200, fmvFloor:900, ad:'bbwa', proIds:['h-lotus','h-blue']};
+function kpi(l, v, s, ic, tone){
+  var TONE = {indigo:'#4f46e5', emerald:'#059669', sky:'#0284c7', amber:'#d97706'};
+  return '<div class="card"><div class="kpi-top"><span class="kpi-ic" style="--c:'+(TONE[tone]||'#4f46e5')+'">'+icon(ic || 'layers', 17)+'</span><span class="l">'+l+'</span></div>'
+    + '<div class="v">'+v+'</div>'+(s ? '<div class="s">'+esc(s)+'</div>' : '')+'</div>';
+}
+var ICONS = {
+  trending:'<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+  layers:'<path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  pie:'<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
+  coins:'<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/>',
+  percent:'<line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'
+};
+function icon(n, s){
+  return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[n]||'')+'</svg>';
+}
+function donutSVG(items, label, value){
+  var total = sumBy(items, function(i){ return i.value; }), C = 2 * Math.PI * 78, cum = 0, segs = '';
+  items.forEach(function(it){
+    var frac = total ? it.value / total : 0;
+    segs += '<circle cx="100" cy="100" r="78" fill="none" stroke="'+it.color+'" stroke-width="24" stroke-dasharray="'+Math.max(0, frac*C - 1.5)+' '+C+'" stroke-dashoffset="'+(-cum*C)+'"><title>'+esc(it.name)+'</title></circle>';
+    cum += frac;
+  });
+  return '<svg viewBox="0 0 200 200" width="190" height="190" role="img" aria-label="Ownership donut">'
+    + '<g transform="rotate(-90 100 100)"><circle cx="100" cy="100" r="78" fill="none" stroke="var(--line)" stroke-width="24"/>'+segs+'</g>'
+    + '<text x="100" y="94" text-anchor="middle" font-size="11" fill="var(--muted)">'+esc(label)+'</text>'
+    + '<text x="100" y="118" text-anchor="middle" font-size="18" font-weight="650" fill="var(--fg)">'+esc(value)+'</text></svg>';
+}
+function barSVG(items){
+  var W = 520, H = 240, L = 48, B = 44, T = 12;
+  var max = Math.max.apply(null, items.map(function(i){ return i.value; }).concat([1])), bw = (W - L - 8) / Math.max(items.length, 1), out = '';
+  out += '<defs><linearGradient id="gBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5b4fc"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>';
+  for (var g = 0; g <= 4; g++){
+    var y = T + (H - B - T) * (1 - g/4);
+    out += '<line x1="'+L+'" x2="'+(W-8)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)" stroke-dasharray="3 4"/>';
+    out += '<text x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="10.5" fill="var(--muted)">'+((max*g/4)/1e6).toFixed(1)+'M</text>';
+  }
+  items.forEach(function(it, i){
+    var h = (H - B - T) * it.value / max, x = L + i*bw + bw*0.22, w = bw*0.56;
+    out += '<rect x="'+x+'" y="'+(H-B-h)+'" width="'+w+'" height="'+Math.max(h,1)+'" rx="7" fill="url(#gBar)"><title>'+esc(it.label)+': '+fmtInt(it.value)+' sh</title></rect>';
+    out += '<text x="'+(x+w/2)+'" y="'+(H-B+18)+'" text-anchor="middle" font-size="11" fill="var(--muted)">'+esc(it.label)+'</text>';
+  });
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Shares by class">'+out+'</svg>';
+}
+function legend(items){
+  return '<div class="legend">'+items.map(function(it){
+    return '<div class="legend-row"><span class="sw" style="background:'+it.color+'"></span><span class="nm2">'+esc(it.name)+'</span>'
+      + (it.value !== undefined ? '<b>'+esc(it.value)+'</b>' : '') + '</div>';
+  }).join('')+'</div>';
+}
+// ===== App state & views =====
+var S, UI = {tab:'Dashboard', cur:'INR', filter:'all', search:'', months:0, exitCr:250, exitMult:1, exitSen:'stacked', exitPart:false, exitCap:3, exitDate:'2028-06-30',
+  rd:{name:'Series B CCPS', date:'2026-12-31', preCr:240, invCr:60, poolPct:12, fmv:900, ad:'bbwa', proIds:['h-lotus','h-blue']}, ioMode:'', ioText:'', ioMsg:''};
+var TABS = ['Dashboard','Rounds','ESOP','Exit','Ledger','Export'];
+var TABICON = {Dashboard:'pie', Rounds:'layers', ESOP:'users', Exit:'trending', Ledger:'clock', Export:'coins'};
+var GROUP_LABEL = {founder:'Promoters / Founders', investor:'Investors (CCPS)', esop:'ESOP options', pool:'ESOP pool (unallocated)'};
+var GROUP_COLOR = {founder:'#4f46e5', investor:'#0ea5e9', esop:'#10b981', pool:'#a7f3d0'};
+var PAL = ['#4f46e5','#0ea5e9','#10b981','#f59e0b','#ef4444','#8b5cf6'];
+
+function loadState(){ try { var raw = localStorage.getItem('vayupay.v1'); if (raw){ var o = JSON.parse(raw); if (o && o.holders) return o; } } catch(e){} return JSON.parse(JSON.stringify(SEED)); }
+function save(){ try { localStorage.setItem('vayupay.v1', JSON.stringify(S)); } catch(e){} }
+function kpiCard(l, v, s, ic, tone){ return kpi(l, v, s, ic, tone); }
+function chip(g){ return '<span class="chip" style="--c:'+GROUP_COLOR[g]+'">'+esc(GROUP_LABEL[g])+'</span>'; }
+function fdNow(){ return snapshot(S).fd; }
+
+// ---- Dashboard
+function dashControls(){
+  return '<div class="card"><div class="row between"><div><h2>Cap table as of '+esc(S.asOf)+'</h2><p class="sub">Hover any amount for its exact rupee value. Ownership is fully diluted and reconciles to 100.0000%.</p></div>'
+    + '<div class="row"><label class="f">Filter<select data-live="filter"><option value="all">All holders</option>'
+    + Object.keys(GROUP_LABEL).map(function(k){ return '<option value="'+k+'"'+(UI.filter===k?' selected':'')+'>'+GROUP_LABEL[k]+'</option>'; }).join('')
+    + '</select></label><label class="f">Search<input data-live="search" value="'+esc(UI.search)+'" placeholder="Name"></label></div></div></div>';
+}
+function dashResults(){
+  var snap = snapshot(S), cur = UI.cur, pps = lastPps(S), fd = snap.fd;
+  var founders = sumBy(snap.rows.filter(function(r){ return r.group==='founder'; }), function(r){ return r.bps; });
+  var pool = sumBy(snap.rows.filter(function(r){ return r.group==='pool'; }), function(r){ return r.bps; });
+  var groups = ['founder','investor','esop','pool'].map(function(g){
+    var rows = snap.rows.filter(function(r){ return r.group===g; });
+    return {name:GROUP_LABEL[g], color:GROUP_COLOR[g], value: sumBy(rows, function(r){ return r.shares; }), bps: sumBy(rows, function(r){ return r.bps; })};
+  }).filter(function(d){ return d.value > 0; });
+  var seriesMap = {};
+  snap.rows.forEach(function(r){ if (r.group==='investor' || r.group==='founder') seriesMap[r.series] = (seriesMap[r.series]||0) + r.shares; });
+  var bars = Object.keys(seriesMap).map(function(k){ return {label:k, value:seriesMap[k]}; });
+  var visible = snap.rows.filter(function(r){ return (UI.filter==='all' || r.group===UI.filter) && (!UI.search || r.name.toLowerCase().indexOf(UI.search.toLowerCase()) >= 0); });
+  var tbody = visible.map(function(r){
+    return '<tr><td><div class="nm">'+esc(r.name)+'</div>'+chip(r.group)+'</td><td>'+esc(r.series)+'</td>'
+      + '<td class="r num">'+fmtInt(r.shares)+'</td><td class="r num">'+pctBps(r.bps)+'</td>'
+      + '<td class="r num" title="'+esc(inrExact(r.invested))+'">'+money(r.invested, cur)+'</td>'
+      + '<td class="r num">'+(r.cps ? '₹'+groupGrouped(r.cps,2) : '-')+'</td>'
+      + '<td class="r num" title="'+esc(inrExact(r.shares*pps))+'">'+money(r.shares*pps, cur)+'</td></tr>';
+  }).join('');
+  return '<div class="kpis">'
+    + kpi('Post-money valuation', money(pps*fd, cur), 'Last round ₹'+fmtInt(pps)+' per share', 'trending', 'indigo')
+    + kpi('Fully diluted shares', fmtInt(fd), 'As-converted, incl. pool', 'layers', 'sky')
+    + kpi('Promoter control', pctBps(founders), 'Founders, fully diluted', 'users', 'emerald')
+    + kpi('Unallocated ESOP', pctBps(pool), 'Of fully diluted', 'pie', 'amber') + '</div>'
+    + '<div class="grid2"><div class="card"><h2>Ownership by group</h2><p class="sub">Fully diluted</p><div class="donut-wrap">'
+    + donutSVG(groups, 'Fully diluted', fmtInt(fd)) + legend(groups.map(function(g){ return {name:g.name, color:g.color, value:pctBps(g.bps)}; })) + '</div></div>'
+    + '<div class="card"><h2>Shares by series</h2><p class="sub">As-converted shares held by each series</p>'+barSVG(bars)+'</div></div>'
+    + '<div class="card wrapx"><table><thead><tr><th>Holder</th><th>Series</th><th class="r">Shares</th><th class="r">FD %</th><th class="r">Invested</th><th class="r">Cost / share</th><th class="r">Paper value</th></tr></thead><tbody>'
+    + (tbody || '<tr><td colspan="7" class="empty">No holders match this filter.</td></tr>') + '</tbody></table></div>';
+}
+
+// ---- Rounds
+function roundControls(){
+  var R = UI.rd;
+  return '<div class="card"><div class="row between"><div><h2>Round workspace</h2><p class="sub">Simulate a priced round, then commit it to the cap table. Amounts in ₹ Cr unless noted.</p></div>'
+    + '<button data-act="loadDraft">Load Series B draft</button></div>'
+    + '<div class="row" style="margin-top:12px">'
+    + '<label class="f">Round name<input data-live="rName" value="'+esc(R.name)+'"></label>'
+    + '<label class="f">Date<input type="date" data-live="rDate" value="'+R.date+'"></label>'
+    + '<label class="f">Pre-money (₹ Cr)<input type="number" min="0.1" step="0.1" data-live="rPre" value="'+R.preCr+'" style="width:130px"></label>'
+    + '<label class="f">Investment (₹ Cr)<input type="number" min="0.1" step="0.1" data-live="rInv" value="'+R.invCr+'" style="width:130px"></label>'
+    + '<label class="f">FMV floor (₹/share)<input type="number" min="0" data-live="rFmv" value="'+R.fmv+'" style="width:130px"></label>'
+    + '<label class="f">Anti-dilution<select data-live="rAd"><option value="bbwa"'+(R.ad==='bbwa'?' selected':'')+'>Broad-based weighted average</option><option value="full_ratchet"'+(R.ad==='full_ratchet'?' selected':'')+'>Full ratchet</option><option value="none"'+(R.ad==='none'?' selected':'')+'>None</option></select></label>'
+    + '</div><div class="row" style="margin-top:12px"><label class="f" style="flex:1;min-width:240px">Target unallocated pool post-money: <span id="poolLbl">'+R.poolPct+'%</span><input type="range" min="0" max="25" data-live="rPool" value="'+R.poolPct+'"></label></div>'
+    + '<div class="row" style="margin-top:12px">'
+    + S.holders.filter(function(h){ return h.kind==='ccps' && h.series && h.name.indexOf('pro-rata')<0 && h.name.indexOf('lead')<0 && h.name.indexOf('converted')<0; }).map(function(h){
+        return '<label class="f" style="flex-direction:row;align-items:center;color:var(--fg)"><input type="checkbox" data-prorata="'+h.id+'"'+(R.proIds.indexOf(h.id)>=0?' checked':'')+'> Pro-rata: '+esc(h.name)+'</label>';
+      }).join('')
+    + '</div></div>';
+}
+function roundArgs(){
+  var R = UI.rd;
+  return {name:R.name, date:R.date, preMoney:R.preCr*1e7, investment:R.invCr*1e7, poolBps:R.poolPct*100, fmvFloor:R.fmv, ad:R.ad, proIds:R.proIds};
+}
+function roundResults(){
+  var sim = simulateRound(S, roundArgs()), cur = UI.cur;
+  var snap = snapshot(S), fdB = snap.fd;
+  var fB = sumBy(snap.rows.filter(function(r){ return r.group==='founder'; }), function(r){ return r.shares; });
+  var poolB = sumBy(snap.rows.filter(function(r){ return r.group==='pool'; }), function(r){ return r.shares; });
+  var rows = [
+    ['Pre-money valuation', money(sim.r.preMoney, cur), money(sim.r.preMoney, cur)],
+    ['Investment', '-', money(sim.r.investment, cur)],
+    ['Post-money valuation', '-', money(sim.postMoney, cur)],
+    ['Price per share', '-', '₹'+groupGrouped(sim.pps,2)],
+    ['Fully diluted shares', fmtInt(fdB), fmtInt(sim.fdPost)],
+    ['Founder ownership', pctBps(Math.round(fB/fdB*10000)), pctBps(Math.round(fB/sim.fdPost*10000))],
+    ['Unallocated ESOP', pctBps(Math.round(poolB/fdB*10000)), pctBps(Math.round(sim.poolPost/sim.fdPost*10000))]
+  ];
+  var warn = sim.warnings.length ? sim.warnings.map(function(w){ return '<div class="warn">'+esc(w.msg)+'</div>'; }).join('') : '<div class="ok">No FMV or down-round warnings for this price.</div>';
+  var conv = sim.conv.length ? sim.conv.map(function(c){ return '<tr><td>'+esc(c.name)+'</td><td class="r">'+esc(c.basis.replace('_',' '))+'</td><td class="r num">₹'+groupGrouped(c.conversionPrice,2)+'</td><td class="r num">'+fmtInt(c.shares)+'</td></tr>'; }).join('')
+    : '<tr><td colspan="4" class="empty">No open iSAFEs or CCDs.</td></tr>';
+  var ad = sim.ad.length ? sim.ad.map(function(a){ return '<tr><td>'+esc(a.name)+'</td><td class="r num">₹'+groupGrouped(a.cpBefore,2)+'</td><td class="r num">₹'+groupGrouped(a.cpAfter,2)+'</td><td class="r num">'+a.ratioAfter.toFixed(4)+'</td><td class="r num">+'+fmtInt(a.extra)+'</td></tr>'; }).join('')
+    : '<tr><td colspan="5" class="empty">No anti-dilution adjustment.</td></tr>';
+  return '<div class="grid2"><div class="card wrapx"><h2>Before vs after</h2><table><thead><tr><th>Metric</th><th class="r">Before</th><th class="r">After</th></tr></thead><tbody>'
+    + rows.map(function(r){ return '<tr><td>'+r[0]+'</td><td class="r num">'+r[1]+'</td><td class="r num"><b>'+r[2]+'</b></td></tr>'; }).join('') + '</tbody></table></div>'
+    + '<div class="card"><h2>Compliance checks</h2><p class="sub">Rule 11UA and FEMA pricing floors, and down-round detection</p>'+warn+'</div></div>'
+    + '<div class="grid2"><div class="card wrapx"><h2>Convertibles at this round</h2><table><thead><tr><th>Instrument</th><th class="r">Basis</th><th class="r">Converts at</th><th class="r">Shares</th></tr></thead><tbody>'+conv+'</tbody></table></div>'
+    + '<div class="card wrapx"><h2>Anti-dilution on existing CCPS</h2><table><thead><tr><th>Holder</th><th class="r">CP before</th><th class="r">CP after</th><th class="r">Ratio</th><th class="r">Extra shares</th></tr></thead><tbody>'+ad+'</tbody></table></div></div>'
+    + '<div class="card row between"><span class="msg">New shares '+fmtInt(sim.N)+' (lead '+fmtInt(sim.lead)+', pro-rata '+fmtInt(sumBy(sim.pro,function(p){return p.shares;}))+'). Pool top-up '+fmtInt(sim.topUp)+' shares, paid in before new money.</span>'
+    + '<button class="primary" data-act="commit">Commit round to cap table</button></div>';
+}
+
+// ---- ESOP
+function esopControls(){
+  return '<div class="card"><label class="f">Forecast date: <span id="monthLbl">'+UI.months+' months</span> from '+S.asOf+' (<span id="fcLbl">'+forecastDate()+'</span>)<input type="range" min="0" max="72" data-live="months" value="'+UI.months+'"></label><p class="hint">Drag to see how vesting moves. The cliff is 12 months, and grants vest over 48 months in monthly or quarterly steps.</p></div>';
+}
+function forecastDate(){ var d = new Date(S.asOf+'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth()+UI.months); return d.toISOString().slice(0,10); }
+function esopResults(){
+  var fc = forecastDate(), granted = sumBy(S.grants, function(g){ return g.options; }), vested = sumBy(S.grants, function(g){ return vestedOf(g, fc); });
+  var rows = S.grants.map(function(g){ var v = vestedOf(g, fc); return '<tr><td>'+esc(g.employee)+'</td><td class="r num">'+fmtInt(g.options)+'</td><td class="r num">₹'+g.strike+'</td><td>'+g.grantDate+'</td><td>'+g.frequency+'</td><td class="r num">'+fmtInt(v)+'</td><td class="r num">'+fmtInt(g.options-v)+'</td></tr>'; }).join('');
+  return '<div class="kpis">'+kpi('Options granted', fmtInt(granted), '', 'layers', 'indigo')+kpi('Vested at forecast', fmtInt(vested), 'As of '+fc, 'clock', 'emerald')+kpi('Unvested', fmtInt(granted-vested), '', 'clock', 'amber')+kpi('Unallocated pool', fmtInt(S.holders.filter(function(h){return h.kind==='pool';})[0].shares), 'Not yet granted', 'pie', 'sky')+'</div>'
+    + '<div class="card wrapx"><table><thead><tr><th>Employee</th><th class="r">Options</th><th class="r">Strike</th><th>Grant date</th><th>Vesting</th><th class="r">Vested</th><th class="r">Unvested</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+
+// ---- Exit
+function exitControls(){
+  return '<div class="card"><div class="row"><label class="f" style="flex:1;min-width:240px">Exit value (₹ Cr): <span id="exitLbl">'+UI.exitCr+'</span><input type="range" min="5" max="2500" step="5" data-live="exitCr" value="'+UI.exitCr+'"></label>'
+    + '<label class="f">Exit date<input type="date" data-live="exitDate" value="'+UI.exitDate+'"></label></div>'
+    + '<div class="row" style="margin-top:12px">'
+    + '<label class="f">Preference<select data-live="exitMult"><option value="1"'+(UI.exitMult===1?' selected':'')+'>1x</option><option value="1.5"'+(UI.exitMult===1.5?' selected':'')+'>1.5x</option><option value="2"'+(UI.exitMult===2?' selected':'')+'>2x</option></select></label>'
+    + '<label class="f">Seniority<select data-live="exitSen"><option value="stacked"'+(UI.exitSen==='stacked'?' selected':'')+'>Stacked (latest series senior)</option><option value="pari"'+(UI.exitSen==='pari'?' selected':'')+'>Pari passu</option></select></label>'
+    + '<label class="f">Participation<select data-live="exitPart"><option value="np"'+(!UI.exitPart?' selected':'')+'>Non-participating</option><option value="p"'+(UI.exitPart?' selected':'')+'>Participating</option></select></label>'
+    + '<label class="f">Participation cap<select data-live="exitCap"'+(UI.exitPart?'':' disabled')+'><option value="0"'+(UI.exitCap===0?' selected':'')+'>No cap</option><option value="2"'+(UI.exitCap===2?' selected':'')+'>2x</option><option value="3"'+(UI.exitCap===3?' selected':'')+'>3x</option></select></label>'
+    + '</div></div>';
+}
+function exitResults(){
+  var exit = UI.exitCr*1e7, res = waterfallFor(S, {exit:exit, exitDate:UI.exitDate, seniority: UI.exitSen==='pari'?'pari_passu':'stacked', mult:UI.exitMult, part:UI.exitPart, capX:UI.exitCap});
+  var total = sumBy(res.payouts, function(p){ return p.payout; }) + res.common;
+  var max = Math.max.apply(null, res.payouts.map(function(p){ return p.payout; }).concat([res.common, 1]));
+  var bars = res.payouts.map(function(p){ return '<div class="bar-row"><span>'+esc(p.key)+'</span><div class="bar"><i style="width:'+(p.payout/max*100).toFixed(2)+'%"></i></div><b class="num">'+inr(p.payout)+'</b></div>'; }).join('')
+    + '<div class="bar-row"><span>Common (founders, ESOP)</span><div class="bar"><i style="width:'+(res.common/max*100).toFixed(2)+'%;background:#10b981"></i></div><b class="num">'+inr(res.common)+'</b></div>';
+  var rows = res.payouts.map(function(p){ return '<tr><td>'+esc(p.key)+'</td><td class="r num" title="'+esc(inrExact(p.invested))+'">'+inr(p.invested)+'</td><td class="r num" title="'+esc(inrExact(p.payout))+'">'+inr(p.payout)+'</td><td class="r num">'+p.moic.toFixed(2)+'x</td><td class="r num">'+(p.irr===null?'-':(p.irr*100).toFixed(1)+'%')+'</td><td>'+(p.converted?'Converts':'Takes preference')+'</td></tr>'; }).join('');
+  return '<div class="card"><h2>Exit proceeds at '+inr(exit)+'</h2><p class="sub">Payouts reconcile to the exit value. Totals: '+inrExact(total)+'</p>'+bars+'</div>'
+    + '<div class="card wrapx"><table><thead><tr><th>Series</th><th class="r">Invested</th><th class="r">Payout</th><th class="r">MOIC</th><th class="r">IRR</th><th>Treatment</th></tr></thead><tbody>'+rows+'</tbody></table>'
+    + '<p class="hint">IRR assumes a single exit cash flow on the exit date. Non-participating series convert when their as-converted share is higher than their preference.</p></div>';
+}
+
+// ---- Ledger
+function ledgerResults(){
+  var rounds = S.rounds.map(function(r){ return '<tr><td>'+r.date+'</td><td>'+esc(r.name)+'</td><td class="r num">'+(r.investment?inr(r.investment):'-')+'</td><td class="r num">'+(r.pps?'₹'+groupGrouped(r.pps,2):'-')+'</td><td class="r num">'+(r.preMoney?inr(r.preMoney):'-')+'</td><td>'+esc(r.ad)+'</td></tr>'; }).join('');
+  var audit = S.audit.map(function(a){ return '<tr><td class="num">'+esc(a.at)+'</td><td>'+esc(a.type)+'</td><td>'+esc(a.desc)+'</td></tr>'; }).join('');
+  return '<div class="card wrapx"><h2>Round history</h2><table><thead><tr><th>Date</th><th>Round</th><th class="r">Investment</th><th class="r">Price</th><th class="r">Pre-money</th><th>Anti-dilution</th></tr></thead><tbody>'+rounds+'</tbody></table></div>'
+    + '<div class="card wrapx"><h2>Audit trail</h2><p class="sub">Append-only in the milestone design. Newest first.</p><table><thead><tr><th>When</th><th>Event</th><th>Detail</th></tr></thead><tbody>'+audit+'</tbody></table></div>';
+}
+
+// ---- Export (copy and paste; file downloads are blocked in the viewer)
+function exportCsv(){
+  var snap = snapshot(S), q = function(v){ return '"'+String(v).replace(/"/g,'""')+'"'; };
+  var lines = ['Holder,Group,Series,Shares (as-converted),FD ownership %,Invested (INR),Cost per share (INR)'];
+  snap.rows.forEach(function(r){ lines.push([r.name, GROUP_LABEL[r.group], r.series, r.shares, (r.bps/100).toFixed(4), r.invested.toFixed(2), r.cps.toFixed(2)].map(q).join(',')); });
+  return lines.join('\n');
+}
+function exportView(){
+  return '<div class="card"><div class="row" style="align-items:center"><button data-act="csv">Export CSV</button><button data-act="json">Export JSON snapshot</button>'
+    + (UI.ioText ? '<button data-act="copy">Copy</button>' : '') + '<span class="msg" role="status">'+esc(UI.ioMsg)+'</span></div>'
+    + (UI.ioText ? '<div style="margin-top:12px"><textarea id="ioText" aria-label="Export text">'+esc(UI.ioText)+'</textarea></div>' : '')
+    + '<p class="hint">Downloads are blocked in the artifact viewer, so the export appears here to copy and paste into a sheet or the board pack.</p></div>';
+}
+function ctlFor(tab){
+  if (tab==='Dashboard') return dashControls();
+  if (tab==='Rounds') return roundControls();
+  if (tab==='ESOP') return esopControls();
+  if (tab==='Exit') return exitControls();
+  if (tab==='Export') return exportView();
+  return '';
+}
+function resFor(tab){
+  if (tab==='Dashboard') return dashResults();
+  if (tab==='Rounds') return roundResults();
+  if (tab==='ESOP') return esopResults();
+  if (tab==='Exit') return exitResults();
+  if (tab==='Ledger') return ledgerResults();
+  return '';
+}
+// ===== Shell, events, init =====
+function renderAll(){
+  var cur = UI.cur, pps = lastPps(S), fd = fdNow();
+  document.getElementById('app').innerHTML =
+    '<section class="hero"><div class="hero-main"><div class="brand">'+icon('layers', 20)+'</div><div>'
+    + '<div class="eyebrow">Indian private limited · cap table, rounds &amp; exit</div><h1>'+esc(S.name)+'</h1>'
+    + '<p class="hero-sub">CIN '+esc(S.cin)+' · as of '+esc(S.asOf)+' · saved in this browser</p></div></div>'
+    + '<div class="hero-side"><div class="hero-stat"><span>Post-money</span><b>'+money(pps*fd, cur)+'</b></div>'
+    + '<div class="seg light" role="group" aria-label="Currency"><button aria-pressed="'+(cur==='INR')+'" data-act="cur" data-v="INR">₹ INR</button><button aria-pressed="'+(cur==='USD')+'" data-act="cur" data-v="USD">$ USD</button></div></div></section>'
+    + '<nav class="tabs" role="tablist">'
+    + TABS.map(function(t){ return '<button class="tab" role="tab" aria-selected="'+(UI.tab===t)+'" data-act="tab" data-v="'+t+'">'+icon(TABICON[t], 16)+t+'</button>'; }).join('')
+    + '</nav><div id="ctl">'+ctlFor(UI.tab)+'</div><div id="res">'+resFor(UI.tab)+'</div>';
+  save();
+}
+function renderRes(){ var el = document.getElementById('res'); if (el) el.innerHTML = resFor(UI.tab); save(); }
+function nextSeries(){
+  var last = S.rounds[S.rounds.length-1].name, m = /Series ([A-Z])/.exec(last);
+  return m ? 'Series ' + String.fromCharCode(m[1].charCodeAt(0)+1) + ' CCPS' : 'Series A CCPS';
+}
+function setLive(t){
+  var k = t.getAttribute('data-live'), R = UI.rd;
+  switch(k){
+    case 'filter': UI.filter = t.value; break;
+    case 'search': UI.search = t.value; break;
+    case 'months': UI.months = Number(t.value); var a = document.getElementById('monthLbl'); if (a) a.textContent = t.value + ' months'; var b = document.getElementById('fcLbl'); if (b) b.textContent = forecastDate(); break;
+    case 'exitCr': UI.exitCr = Number(t.value); var c = document.getElementById('exitLbl'); if (c) c.textContent = t.value; break;
+    case 'exitMult': UI.exitMult = Number(t.value); break;
+    case 'exitSen': UI.exitSen = t.value; break;
+    case 'exitPart': UI.exitPart = t.value === 'p'; break;
+    case 'exitCap': UI.exitCap = Number(t.value); break;
+    case 'exitDate': UI.exitDate = t.value; break;
+    case 'rName': R.name = t.value; break;
+    case 'rDate': R.date = t.value; break;
+    case 'rPre': R.preCr = Math.max(0.1, Number(t.value) || 0); break;
+    case 'rInv': R.invCr = Math.max(0.1, Number(t.value) || 0); break;
+    case 'rFmv': R.fmv = Math.max(0, Number(t.value) || 0); break;
+    case 'rAd': R.ad = t.value; break;
+    case 'rPool': R.poolPct = Number(t.value); var p = document.getElementById('poolLbl'); if (p) p.textContent = t.value + '%'; break;
+  }
+}
+var app = document.getElementById('app');
+app.addEventListener('click', function(e){
+  var t = e.target.closest('[data-act]'); if (!t) return;
+  var a = t.getAttribute('data-act'), v = t.getAttribute('data-v');
+  if (a === 'tab'){ UI.tab = v; renderAll(); }
+  else if (a === 'cur'){ UI.cur = v; renderAll(); }
+  else if (a === 'loadDraft'){ UI.rd = {name:DRAFT_B.name, date:DRAFT_B.date, preCr:DRAFT_B.preMoney/1e7, invCr:DRAFT_B.investment/1e7, poolPct:DRAFT_B.poolBps/100, fmv:DRAFT_B.fmvFloor, ad:DRAFT_B.ad, proIds:DRAFT_B.proIds.slice()}; UI.tab = 'Rounds'; renderAll(); }
+  else if (a === 'commit'){
+    var sim = simulateRound(S, roundArgs());
+    S = commitRound(S, sim, 'rd' + Date.now().toString(36), new Date().toISOString());
+    UI.rd.name = nextSeries(); UI.msg = 'Committed ' + sim.r.name + '.';
+    renderAll();
+  }
+  else if (a === 'csv'){ UI.ioMode = 'csv'; UI.ioText = exportCsv(); UI.ioMsg = 'CSV ready. Copy it below.'; renderAll(); }
+  else if (a === 'json'){ UI.ioMode = 'json'; UI.ioText = JSON.stringify(S, null, 2); UI.ioMsg = 'JSON snapshot ready. Copy it below.'; renderAll(); }
+  else if (a === 'copy'){
+    var ta = document.getElementById('ioText'), txt = ta ? ta.value : UI.ioText;
+    try { navigator.clipboard.writeText(txt).then(function(){ UI.ioMsg = 'Copied.'; renderAll(); }, function(){ UI.ioMsg = 'Copy blocked here. Select the text and copy it.'; renderAll(); }); }
+    catch(err){ UI.ioMsg = 'Copy blocked here. Select the text and copy it.'; renderAll(); }
+  }
+});
+app.addEventListener('change', function(e){
+  var t = e.target;
+  if (t.hasAttribute('data-prorata')){
+    var id = t.getAttribute('data-prorata'), i = UI.rd.proIds.indexOf(id);
+    if (t.checked && i < 0) UI.rd.proIds.push(id);
+    if (!t.checked && i >= 0) UI.rd.proIds.splice(i, 1);
+    renderAll(); return;
+  }
+  if (t.hasAttribute('data-live')){ setLive(t); renderAll(); }
+});
+app.addEventListener('input', function(e){
+  var t = e.target;
+  if (t.hasAttribute('data-live')){ setLive(t); renderRes(); }
+});
+S = loadState();
+var UI_TAB_INIT = true;
+renderAll();
+</script>
+
+</body></html>
